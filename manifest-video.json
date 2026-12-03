@@ -1,11 +1,11 @@
 {
   "version": 1,
   "perfil": "granada-h264-640x360-25fps-v1",
-  "estado": "en_preparacion",
+  "estado": "completo",
   "audio": false,
   "total": 44,
-  "disponibles": 42,
-  "bytes": 598826346,
+  "disponibles": 44,
+  "bytes": 655077247,
   "capitulos": [
     {
       "video": "GX010022.MP4",
@@ -853,7 +853,19 @@
       "inicio_s": 0,
       "fin_s": 422.16,
       "inicio_continuo_s": 15001.12,
-      "fin_continuo_s": 15423.28
+      "fin_continuo_s": 15423.28,
+      "ancho": 640,
+      "alto": 360,
+      "fps": 25,
+      "fotogramas": 10554,
+      "duracion_s": 422.16,
+      "base_temporal": "1/90000",
+      "paso_pts": 3600,
+      "pts_inicial": 0,
+      "audio": false,
+      "bytes": 16954470,
+      "sha256": "dc1c61629a202ae92bd60e888741b609e4c61b52a8e63bc21914b17c30c65ecd",
+      "src": "video/GX010064.mp4"
     },
     {
       "video": "GX010065.MP4",
@@ -861,7 +873,19 @@
       "inicio_s": 0,
       "fin_s": 998.2,
       "inicio_continuo_s": 15423.28,
-      "fin_continuo_s": 16421.48
+      "fin_continuo_s": 16421.48,
+      "ancho": 640,
+      "alto": 360,
+      "fps": 25,
+      "fotogramas": 24955,
+      "duracion_s": 998.2,
+      "base_temporal": "1/90000",
+      "paso_pts": 3600,
+      "pts_inicial": 0,
+      "audio": false,
+      "bytes": 39296431,
+      "sha256": "02661f28971e0ab733aa524e9fb3633b54683af319d0fa816c61ba75df881ce3",
+      "src": "video/GX010065.mp4"
     }
   ]
 }
