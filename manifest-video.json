@@ -4,8 +4,8 @@
   "estado": "en_preparacion",
   "audio": false,
   "total": 44,
-  "disponibles": 31,
-  "bytes": 411873520,
+  "disponibles": 34,
+  "bytes": 474013006,
   "capitulos": [
     {
       "video": "GX010022.MP4",
@@ -633,7 +633,19 @@
       "inicio_s": 0,
       "fin_s": 176.72,
       "inicio_continuo_s": 10287.2,
-      "fin_continuo_s": 10463.92
+      "fin_continuo_s": 10463.92,
+      "ancho": 640,
+      "alto": 360,
+      "fps": 25,
+      "fotogramas": 4418,
+      "duracion_s": 176.72,
+      "base_temporal": "1/90000",
+      "paso_pts": 3600,
+      "pts_inicial": 0,
+      "audio": false,
+      "bytes": 7111346,
+      "sha256": "498d7bb30da3991aaaf64bc21ac96ed3ddf3cd28604d91afaf24ae9db929c336",
+      "src": "video/GX010053.mp4"
     },
     {
       "video": "GX010054.MP4",
@@ -641,7 +653,19 @@
       "inicio_s": 0,
       "fin_s": 435.96,
       "inicio_continuo_s": 10463.92,
-      "fin_continuo_s": 10899.88
+      "fin_continuo_s": 10899.88,
+      "ancho": 640,
+      "alto": 360,
+      "fps": 25,
+      "fotogramas": 10899,
+      "duracion_s": 435.96,
+      "base_temporal": "1/90000",
+      "paso_pts": 3600,
+      "pts_inicial": 0,
+      "audio": false,
+      "bytes": 17508403,
+      "sha256": "1f19d96e345a27dfeae6bcf5ed9098235ebc00f84936396240a68bcf7dfa59fa",
+      "src": "video/GX010054.mp4"
     },
     {
       "video": "GX010055.MP4",
@@ -649,7 +673,19 @@
       "inicio_s": 0,
       "fin_s": 978.16,
       "inicio_continuo_s": 10899.88,
-      "fin_continuo_s": 11878.04
+      "fin_continuo_s": 11878.04,
+      "ancho": 640,
+      "alto": 360,
+      "fps": 25,
+      "fotogramas": 24454,
+      "duracion_s": 978.16,
+      "base_temporal": "1/90000",
+      "paso_pts": 3600,
+      "pts_inicial": 0,
+      "audio": false,
+      "bytes": 37519737,
+      "sha256": "6c2986a46df3728e90c00d99537c4d0a8feeaa784da8d1734d8614e93332ab84",
+      "src": "video/GX010055.mp4"
     },
     {
       "video": "GX010056.MP4",
