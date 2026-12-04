@@ -53,7 +53,7 @@
                 ir=document.createElement('button'); ir.type='button'; ir.className='f-btn secondary';
                 ir.dataset.estacionVideo=''; ir.textContent='Ir al vídeo'; cont.append(ir);
             }
-            ir.onclick=()=>{if(vigente(owner)){toggleStudyVideo(true);seekStudyVideo(p.t);}};
+            ir.onclick=()=>{if(vigente(owner)){VIDEO.el.pause();toggleStudyVideo(true);seekStudyVideo(p.t);}};
         }
     };
 

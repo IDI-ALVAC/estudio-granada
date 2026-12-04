@@ -186,6 +186,18 @@
         habilitarMedicion();
         const varianteInforme=id('report-variant');
         if(varianteInforme){
+            const mostrarInforme=window.showReport;
+            window.showReport=(html,raw,titulo,actualizar=false)=>{
+                const estado=typeof REPORT_STATE!=='undefined'?REPORT_STATE:null;
+                const portada=raw!==undefined && estado?.structured?.document?.cover;
+                if(portada && estado.report_id){
+                    const ambito=portada.lines.at(-1)?.replace(/^Ámbito: /,'') || '';
+                    const nombre=[ambito,portada.subtitle].filter(Boolean).join(' - ');
+                    estado.title='Granada - '+nombre.replace(/\./g,' ').slice(0,95)+' - '+estado.report_id.slice(0,8);
+                    titulo=portada.title+' · '+portada.subtitle;
+                }
+                return mostrarInforme(html,raw,titulo,actualizar);
+            };
             const etiqueta=document.createElement('label');
             const solo=document.createElement('input');
             solo.type='checkbox';solo.id='granada-informe-capitulo';
