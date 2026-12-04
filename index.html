@@ -1,5 +1,21 @@
-<!doctype html><html lang="es" data-edicion-publica="true"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Granada · Estudio de carretera</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="vendor/ol/ol.css"><link rel="stylesheet" href="vendor/fontawesome/css/all.min.css"><style>
+<!DOCTYPE html>
+<html lang="es">
+<head><script src="cliente-pages.js"></script><script src="granada-rutas.js"></script><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:;script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:;style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://www.ign.es https://servicios.idee.es https://ovc.catastro.meh.es https://nap.dgt.es;media-src 'self' data: blob:;connect-src 'self' blob: https://nominatim.openstreetmap.org;font-src 'self' data:;worker-src 'self' blob:">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio de carreteras de Granada</title>
+    <link rel="icon" href="data:,">
+
+    <!-- OpenLayers 9 -->
+    <link rel="stylesheet" href="vendor/ol/ol.css">
+    <script src="vendor/ol/ol.js"></script>
+    <link rel="stylesheet" href="vendor/pannellum/pannellum.css">
+    <script src="vendor/pannellum/pannellum.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+
+    <style>
     .study-review { margin:8px 0; border-top:1px solid var(--border); padding-top:6px; }
     .study-review summary { cursor:pointer; color:var(--accent); padding:5px 0; }
     .study-review .f-label { margin-top:5px; }
@@ -1127,7 +1143,7 @@
         .pf-secondary strong { font-size: 14px; font-variant-numeric: tabular-nums; }
         .pf-conditions { margin: 0 0 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; line-height: 1.4; color: var(--text2); }
     </style>
-<style id="estilo-plataforma">
+    <style id="estilo-plataforma">
     :root {
         --azul: #165A9E;
         --texto: #182738;
@@ -1570,125 +1586,836 @@
     .station-parameters span { display: block; color: var(--text2); font-size: 11px; }
     .station-parameters strong { color: var(--text0); font-weight: 600; font-variant-numeric: tabular-nums; }
     .station-parameters small { color: var(--text1); margin-inline-start: .35em; }
-    </style><link rel="stylesheet" href="publica.css"></head><body><div id="shell"><header class="app-navigation">
+    </style>
+</head>
+<body>
+<div id="shell">
+
+<header class="app-navigation">
     <h1>Plataforma Vial</h1>
     <nav id="navegacion" aria-label="Vistas de Plataforma Vial">
-        <button type="button" class="stab" data-tab="layers" aria-controls="tab-layers" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Capas</button>
+        <button type="button" class="stab active" data-tab="layers" aria-controls="tab-layers" aria-pressed="true"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Capas</button>
         <button type="button" class="stab" data-tab="filter" aria-controls="tab-filter" aria-pressed="false"><i class="fa-solid fa-filter" aria-hidden="true"></i>Filtros</button>
         <button type="button" class="stab" data-tab="tools" aria-controls="tab-tools" aria-pressed="false"><i class="fa-solid fa-wrench" aria-hidden="true"></i>Herramientas</button>
         <button type="button" class="stab" data-tab="pk" aria-controls="tab-pk" aria-pressed="false"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>Buscar PK</button>
-        <button type="button" class="stab active" data-tab="video" aria-controls="tab-video" aria-pressed="true"><i class="fa-solid fa-road" aria-hidden="true"></i>Estudio de carretera</button>
+        <button type="button" class="stab" data-tab="video" aria-controls="tab-video" aria-pressed="false"><i class="fa-solid fa-road" aria-hidden="true"></i>Estudio de carretera</button>
         <button type="button" class="stab" data-tab="plugins" aria-controls="tab-plugins" aria-pressed="false"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>Complementos</button>
     </nav>
-</header><div id="app"><aside id="sidebar"><div id="search-box">
+</header>
+
+<div id="app">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SIDEBAR IZQUIERDO
+═══════════════════════════════════════════════════════════ -->
+<div id="sidebar">
+
+    <!-- Buscador de direcciones -->
+    <div id="search-box">
         <div class="search-wrap">
-            <input type="text" id="search-input" placeholder="Buscar carretera, nombre o PK…" aria-label="Buscar carretera, denominación o punto kilométrico" aria-controls="search-results" autocomplete="off">
-            <button id="search-btn" type="button" aria-label="Buscar en ejes IGN e hitos DERA"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            <input type="text" id="search-input" placeholder="Buscar dirección, localidad..." autocomplete="off">
+            <button id="search-btn" onclick="geocode()" aria-label="Buscar dirección"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         </div>
         <div id="search-results"></div>
-    </div><div id="tab-video" class="tab-pane active"><div id="video-pane" style="padding:8px">
-<div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-road-body" onclick="toggleGroup(this)">
+    </div>
+
+    <!-- ─── TAB: CAPAS ─── -->
+    <div class="tab-pane active" id="tab-layers">
+        <div class="estudio-sec" style="border-bottom:1px solid var(--borde);">
+            <b>Datos GeoCoex</b>
+            <div id="coex-status" role="status" class="sec-hint">Comprobando importación…</div>
+            <button id="coex-refresh" class="f-btn secondary" onclick="refreshCoexData()">Actualizar GeoCoex</button>
+        </div>
+
+        <!-- (Señales Mapillary movido abajo: implementaciones secundarias) -->
+
+        <!-- Galería capas base -->
+        <div id="basemap-gallery">
+            <div class="gallery-title"><i class="fa-solid fa-globe" style="color:var(--accent);margin-right:4px;"></i>Mapa base</div>
+            <div class="basemap-grid">
+                <div class="bm-thumb active" data-base="osm" onclick="changeBase('osm', this)" title="OpenStreetMap">
+                    <span class="bm-placeholder" aria-hidden="true">OSM</span>
+                    <img src="https://tile.openstreetmap.org/6/32/22.png" alt="OSM" onerror="this.onerror=null;this.hidden=true;">
+                    <div class="bm-label">OSM</div>
+                </div>
+                <div class="bm-thumb" data-base="pnoa" onclick="changeBase('pnoa', this)" title="PNOA Ortofoto">
+                    <span class="bm-placeholder" aria-hidden="true">PNOA</span>
+                    <img src="https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image%2Fjpeg&TRANSPARENT=true&LAYERS=OI.OrthoimageCoverage&CRS=EPSG%3A4326&STYLES=&WIDTH=64&HEIGHT=64&BBOX=41.5%2C-3%2C43%2C-1" alt="PNOA" onerror="this.onerror=null;this.hidden=true;">
+                    <div class="bm-label">Ortofoto</div>
+                </div>
+                <div class="bm-thumb" data-base="ign" onclick="changeBase('ign', this)" title="IGN Base">
+                    <span class="bm-placeholder" aria-hidden="true">IGN</span>
+                    <div class="bm-label">IGN Base</div>
+                </div>
+                <div class="bm-thumb" data-base="topo" onclick="changeBase('topo', this)" title="Topográfico MTN">
+                    <span class="bm-placeholder" aria-hidden="true">MTN</span>
+                    <div class="bm-label">Topográfico</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Árbol de capas -->
+        <div id="layer-tree">
+
+            <div style="display:flex;gap:6px;padding:6px 8px;">
+                <button type="button" onclick="expandAllGroups()" style="flex:1;font-size:11px;cursor:pointer;padding:4px 6px;border:1px solid var(--bg4);border-radius:5px;background:var(--bg3);color:var(--text1);">
+                    <i class="fa-solid fa-angles-down"></i> Ampliar todo
+                </button>
+                <button type="button" onclick="collapseAllGroups()" style="flex:1;font-size:11px;cursor:pointer;padding:4px 6px;border:1px solid var(--bg4);border-radius:5px;background:var(--bg3);color:var(--text1);">
+                    <i class="fa-solid fa-angles-up"></i> Colapsar todo
+                </button>
+            </div>
+
+            <!-- ═══ PRIORITARIAS ═══ -->
+
+            <!-- Carreteras -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-road gi"></i> Carreteras
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-trazado">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-trazado" onchange="toggleLayer('trazado',this.checked)" checked>
+                            <div class="litem-dot" style="background:#e74c3c;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-trazado">Red oficial de carreteras <small style="color:var(--text2)">(IGN WMS)</small></label>
+                            <span class="lcount" id="cnt-trazado"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('trazado',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-catastro">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-catastro" onchange="toggleLayer('catastro',this.checked)">
+                            <div class="litem-dot" style="background:#f5a623;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-catastro">Catastro <small style="color:var(--text2)">(zoom 14+)</small></label>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="70" oninput="setOpacity('catastro',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">70%</span>
+                        </div>
+                    </div>
+                    <div class="litem">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-trafico" onchange="toggleLayer('trafico',this.checked)">
+                            <div class="litem-dot" style="background:#ff6b35;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-trafico">Tráfico DGT <small style="color:var(--text2)">(WMS)</small></label>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="80" oninput="setOpacity('trafico',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">80%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventario -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-signs-post gi"></i> Inventario Vial
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-hitos">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-hitos" onchange="toggleLayer('hitos',this.checked)">
+                            <div class="litem-dot" style="background:#1abc9c;"></div>
+                            <label for="chk-hitos">Hitos kilométricos <small style="color:var(--text2)">(DERA)</small></label>
+                            <span class="lcount" id="cnt-hitos"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('hitos',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-senales">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-senales" onchange="toggleLayer('senales',this.checked)">
+                            <div class="litem-dot" style="background:#3498db;"></div>
+                            <label for="chk-senales">Señalización vertical <small style="color:var(--text2)">(real, por PK)</small></label>
+                            <span class="lcount" id="cnt-senales"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('senales',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-inventario">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-inventario" onchange="toggleLayer('inventario',this.checked)">
+                            <div class="litem-dot" style="background:#16a085;"></div>
+                            <label for="chk-inventario">Inventario vial <small style="color:var(--text2)">(real, por PK)</small></label>
+                            <span class="lcount" id="cnt-inventario"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('inventario',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-guardavias">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-guardavias" onchange="toggleLayer('guardavias',this.checked)">
+                            <div class="litem-dot" style="background:#9b59b6;border-radius:2px;height:4px;width:10px;"></div>
+                            <label for="chk-guardavias">Guardavías · muestra</label>
+                            <span class="lcount" id="cnt-guardavias"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('guardavias',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seguridad Vial -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-triangle-exclamation gi"></i> Seguridad Vial
+                    <span class="badge" id="badge-accidentes">0</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-accidentes">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-accidentes" onchange="toggleLayer('accidentes',this.checked)">
+                            <div class="litem-dot" style="background:#e74c3c;"></div>
+                            <label for="chk-accidentes">Accidentes</label>
+                            <span class="lcount" id="cnt-accidentes"></span>
+                        </div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('accidentes',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explotación -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-folder-open gi"></i> Explotación
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-expedientes">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-expedientes" onchange="toggleLayer('expedientes',this.checked)">
+                            <div class="litem-dot" style="background:#f39c12;"></div>
+                            <label for="chk-expedientes">Expedientes</label>
+                            <span class="lcount" id="cnt-expedientes"></span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-denuncias">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-denuncias" onchange="toggleLayer('denuncias',this.checked)">
+                            <div class="litem-dot" style="background:#e67e22;"></div>
+                            <label for="chk-denuncias">Denuncias</label>
+                            <span class="lcount" id="cnt-denuncias"></span>
+                        </div>
+                    </div>
+                    <div class="litem" id="litem-incidencias">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-incidencias" onchange="toggleLayer('incidencias',this.checked)">
+                            <div class="litem-dot" style="background:#9b59b6;"></div>
+                            <label for="chk-incidencias">Incidencias</label>
+                            <span class="lcount" id="cnt-incidencias"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ IMPLEMENTACIONES SECUNDARIAS ═══ -->
+            <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:10px 10px 4px;border-top:1px solid var(--bg4);margin-top:8px;">
+                Otras fuentes
+            </div>
+
+            <!-- Señales Mapillary -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-camera gi"></i> Señales Mapillary
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem">
+                        <div class="litem-top">
+                            <input type="checkbox" id="mly-on" onchange="toggleMapillaryLayer(this.checked)">
+                            <div class="litem-dot" style="background:#00a3a3;"></div>
+                            <label for="mly-on">Mostrar señales de Mapillary</label>
+                        </div>
+                        <label class="f-label" style="margin-top:4px;font-size:11px;display:block;">Vistas por última vez desde:
+                            <input type="number" id="mly-year" value="" placeholder="Todas" min="2014" max="2026" style="width:70px;" onchange="refreshMapillaryFilter()">
+                        </label>
+                        <div id="mly-status" style="font-size:10px;color:var(--text2);margin-top:4px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tráfico Waze -->
+            <div class="lgroup">
+                <div class="lgroup-hdr collapsed" onclick="toggleGroup(this)">
+                    <i class="fa-solid fa-traffic-light gi"></i> Tráfico Waze
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <div class="lgroup-body collapsed">
+                    <div class="litem" id="litem-waze">
+                        <div class="litem-top">
+                            <input type="checkbox" id="chk-waze" onchange="toggleWazeLayer(this.checked)">
+                            <div class="litem-dot" style="background:#33ccff;border-radius:50%;height:10px;width:10px;"></div>
+                            <label for="chk-waze">Incidencias Waze <small style="color:var(--text2)">(alertas, accidentes, irregularidades)</small></label>
+                        </div>
+                        <div style="display:flex;gap:4px;align-items:center;margin-top:6px;flex-wrap:wrap;font-size:11px;">
+                            <span style="color:var(--text2)"><i class="fa-solid fa-flag"></i> España ·</span>
+                            <input type="date" id="waze-desde" title="Desde" style="font-size:11px;">
+                            <input type="date" id="waze-hasta" title="Hasta" style="font-size:11px;">
+                            <button type="button" onclick="reloadWaze()" style="font-size:11px;cursor:pointer;">Aplicar</button>
+                        </div>
+                        <div id="waze-status" style="font-size:10px;color:var(--text2);margin-top:4px;"></div>
+                        <div class="litem-opacity">
+                            <input type="range" min="0" max="100" value="100" oninput="setOpacity('waze',this.value);this.nextElementSibling.textContent=this.value+'%'">
+                            <span class="opacity-val">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /layer-tree -->
+    </div>
+
+    <!-- ─── TAB: FILTROS ─── -->
+    <div class="tab-pane" id="tab-filter">
+        <div id="filter-pane">
+
+            <!-- Filtro accidentes -->
+            <div class="filter-block">
+                <div class="filter-block-hdr">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Accidentes
+                </div>
+                <div class="filter-block-body">
+                    <label class="f-label">Rango de fechas</label>
+                    <div class="f-row">
+                        <input type="date" class="f-input" id="f-acc-desde" value="2024-01-01">
+                        <input type="date" class="f-input" id="f-acc-hasta" value="2024-12-31">
+                    </div>
+                    <label class="f-label" style="margin-top:8px;">Gravedad</label>
+                    <div class="f-check-group">
+                        <span class="f-chip active" data-sev="muertos" onclick="toggleChip(this)">☠ Con muertos</span>
+                        <span class="f-chip active" data-sev="heridos_graves" onclick="toggleChip(this)">🔴 H. graves</span>
+                        <span class="f-chip active" data-sev="heridos_leves" onclick="toggleChip(this)">🟡 H. leves</span>
+                        <span class="f-chip active" data-sev="sinvictimas" onclick="toggleChip(this)">🟢 Sin víctimas</span>
+                    </div>
+                    <label class="f-label">Carretera</label>
+                    <select class="f-input" id="f-acc-carretera">
+                        <option value="">Cargando carreteras...</option>
+                    </select>
+                    <label class="f-label">Rango PK</label>
+                    <div class="f-row">
+                        <input type="number" class="f-input" id="f-acc-pk-ini" placeholder="PK inicio" min="0">
+                        <input type="number" class="f-input" id="f-acc-pk-fin" placeholder="PK fin" min="0">
+                    </div>
+                    <button class="f-btn" onclick="applyFilters()"><i class="fa-solid fa-filter"></i> Aplicar filtros</button>
+                    <button class="f-btn secondary" onclick="clearFilters()"><i class="fa-solid fa-times"></i> Limpiar</button>
+                </div>
+            </div>
+
+            <!-- Filtro inventario -->
+            <div class="filter-block">
+                <div class="filter-block-hdr">
+                    <i class="fa-solid fa-signs-post"></i> Inventario
+                </div>
+                <div class="filter-block-body">
+                    <label class="f-label">Estado</label>
+                    <div class="f-check-group">
+                        <span class="f-chip active" data-est="Bueno" onclick="toggleChip(this)">✅ Bueno</span>
+                        <span class="f-chip active" data-est="Regular" onclick="toggleChip(this)">⚠️ Regular</span>
+                        <span class="f-chip active" data-est="Malo" onclick="toggleChip(this)">❌ Malo</span>
+                    </div>
+                    <label class="f-label">Tipo señal</label>
+                    <input type="text" class="f-input" id="f-inv-tipo" placeholder="Ej: R-301, P-1a...">
+                    <button class="f-btn" onclick="applyFilters()"><i class="fa-solid fa-filter"></i> Aplicar</button>
+                    <button class="f-btn secondary" onclick="clearFilters()"><i class="fa-solid fa-times"></i> Limpiar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ─── TAB: HERRAMIENTAS ─── -->
+    <div class="tab-pane" id="tab-tools">
+        <div id="tools-pane">
+            <div class="tool-section">
+                <div class="tool-section-title">Identificación</div>
+                <button class="tool-btn active" id="btn-identify" onclick="activateTool('identify')">
+                    <i class="fa-solid fa-circle-info"></i> Identificar elemento <kbd>I</kbd>
+                </button>
+                <button class="tool-btn" id="btn-select-box" onclick="activateTool('selectBox')">
+                    <i class="fa-solid fa-vector-square"></i> Selección rectangular <kbd>S</kbd>
+                </button>
+            </div>
+            <div class="tool-section">
+                <div class="tool-section-title">Medición</div>
+                <button class="tool-btn" id="btn-dist" onclick="activateTool('measureDist')">
+                    <i class="fa-solid fa-ruler-horizontal"></i> Medir distancia <kbd>D</kbd>
+                </button>
+                <button class="tool-btn" id="btn-area" onclick="activateTool('measureArea')">
+                    <i class="fa-solid fa-draw-polygon"></i> Medir superficie <kbd>A</kbd>
+                </button>
+                <button class="tool-btn" id="btn-clear-m" onclick="clearMeasure()">
+                    <i class="fa-solid fa-eraser"></i> Borrar mediciones
+                </button>
+            </div>
+            <div class="tool-section">
+                <div class="tool-section-title">Navegación</div>
+                <button class="tool-btn" onclick="geolocate()">
+                    <i class="fa-solid fa-location-crosshairs"></i> Mi ubicación <kbd>G</kbd>
+                </button>
+                <button class="tool-btn" onclick="zoomToSpain()">
+                    <i class="fa-solid fa-maximize"></i> Vista España
+                </button>
+                <button class="tool-btn" onclick="zoomToExtent()">
+                    <i class="fa-solid fa-expand"></i> Ajustar a capas activas
+                </button>
+            </div>
+            <div class="tool-section">
+                <div class="tool-section-title">Exportar</div>
+                <button class="tool-btn" onclick="exportPNG()">
+                    <i class="fa-solid fa-image"></i> Exportar PNG
+                </button>
+                <button class="tool-btn" onclick="exportGeoJSON()">
+                    <i class="fa-solid fa-file-code"></i> Exportar GeoJSON
+                </button>
+                <button class="tool-btn" onclick="exportCSV()">
+                    <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                </button>
+                <button class="tool-btn" onclick="copyLink()">
+                    <i class="fa-solid fa-link"></i> Copiar enlace vista
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── TAB: PK ─── -->
+    <div class="tab-pane" id="tab-pk">
+        <div id="pk-pane">
+            <form class="pk-form" onsubmit="buscarPkDesdeMapa(event)" novalidate>
+                <label class="f-label" for="pk-carretera">Carretera</label>
+                <select class="f-input" id="pk-carretera">
+                    <option value="">Cargando carreteras...</option>
+                </select>
+                <label class="f-label" for="pk-valor">Punto kilométrico</label>
+                <input type="text" class="f-input" id="pk-valor" placeholder="Ej. 120+600" autocomplete="off" aria-describedby="pk-lookup-hint pk-lookup-feedback">
+                <small id="pk-lookup-hint" class="sec-hint">Con «+», indica los metros recorridos desde el hito.</small>
+                <button type="submit" id="pk-lookup-button" class="f-btn">
+                    <i class="fa-solid fa-crosshairs"></i> Ir al PK
+                </button>
+                <div id="pk-lookup-feedback" class="sec-hint" role="status" aria-live="polite"></div>
+            </form>
+
+            <hr style="border-color:var(--border);margin:14px 0;">
+
+            <div class="pk-form">
+                <div class="tool-section-title">Coordenadas GPS → PK</div>
+                <label class="f-label" style="margin-top:8px;">Click en el mapa o introduce manualmente</label>
+                <label class="f-label">Longitud</label>
+                <input type="number" class="f-input" id="gps-lon" placeholder="-2.4500" step="0.00001">
+                <label class="f-label">Latitud</label>
+                <input type="number" class="f-input" id="gps-lat" placeholder="42.3500" step="0.00001">
+                <button class="f-btn secondary" onclick="coordsToPK()">
+                    <i class="fa-solid fa-map-pin"></i> Calcular PK
+                </button>
+                <div id="pk-result" style="margin-top:8px;padding:8px;background:var(--bg3);border-radius:5px;font-size:12px;color:var(--accent);display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── TAB: VÍDEO GEORREFERENCIADO ─── -->
+    <div class="tab-pane" id="tab-video">
+        <div id="video-pane" style="padding:8px;">
+
+            <!-- 1 · CARGAR ─────────────────────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-road-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-folder-open gi"></i> Carretera a estudiar
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-road-body"><div class="estudio-sec">
-<div style="display:flex;gap:6px"><select id="media-video-select" aria-label="Vídeo de estudio" style="flex:1 1 0;width:0;min-width:0;background:var(--bg0);color:var(--text1);
+                </button>
+                <div class="lgroup-body collapsed" id="study-road-body">
+                    <div class="estudio-sec">
+                        <div style="display:flex;gap:6px;">
+                            <select id="media-video-select" aria-label="Vídeo de estudio" style="flex:1 1 0;width:0;min-width:0;background:var(--bg0);color:var(--text1);
                                     border:1px solid var(--border);border-radius:5px;padding:6px;font-size:11px;">
-                            </select><button id="recargar" class="f-btn" style="white-space:nowrap;flex:0 0 auto;width:auto;padding:7px 10px;" title="Recargar lista"><i class="fa-solid fa-rotate"></i></button></div>
-<div id="study-readiness" role="status"></div>
-<button id="cargar" class="f-btn" style="margin-top:6px;">
+                            </select>
+                            <button class="f-btn" style="white-space:nowrap;flex:0 0 auto;width:auto;padding:7px 10px;" title="Recargar lista"
+                                    onclick="loadMediaVideos()"><i class="fa-solid fa-rotate"></i></button>
+                        </div>
+                        <div id="study-readiness" role="status" style="margin-top:6px;font-size:11px;line-height:1.5;color:var(--text2);"></div>
+                        <button class="f-btn" style="margin-top:6px;"
+                                onclick="loadSelectedStudyVideo()">
                             <i class="fa-solid fa-route"></i> Cargar
-                        </button><button id="study-show-video" class="f-btn secondary" aria-expanded="false">Mostrar vídeo</button>
-<button id="study-label-video" type="button" class="f-btn secondary" style="width:auto;padding:6px 8px;text-decoration:underline" onclick="document.getElementById('revisar').click()" disabled>Etiquetar vídeo</button>
-<div class="sec-sep"></div>
-<button id="study-import-media" type="button" class="f-btn secondary" disabled title="La edición pública permite consultar los capítulos publicados. La importación de archivos se realiza en el escritorio."><i class="fa-solid fa-upload" aria-hidden="true"></i> Importar archivo</button>
-<details id="video-status" style="margin-top:10px;padding:8px;background:var(--bg3);border-radius:5px;font-size:11px;color:var(--text1);line-height:1.5"><summary>Partes del recorrido</summary><p id="cobertura-tramo" class="sec-hint" role="status"></p><p id="cobertura" class="sec-hint"></p><select id="parte" aria-label="Parte del recorrido" class="f-input"></select><input id="continuo" type="range" min="0" step=".04" aria-label="Tiempo de recorrido"><output id="reloj"></output></details></div></div></div>
-<div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-vision-body" onclick="toggleGroup(this)">
+                        </button>
+                        <button id="study-show-video" class="f-btn secondary" hidden onclick="toggleStudyVideo()" aria-expanded="false">Mostrar vídeo</button>
+                        <div class="sec-sep"></div>
+
+                        <button id="study-import-media" class="f-btn secondary" onclick="document.getElementById('video-file').click()">
+                            <i class="fa-solid fa-upload"></i> Importar archivo
+                        </button>
+                        <input type="file" id="video-file" accept="video/*,image/*" multiple style="display:none"
+                               onchange="onMediaSelected(this.files)">
+
+                        <div id="video-status" style="margin-top:10px;padding:8px;background:var(--bg3);
+                             border-radius:5px;font-size:11px;color:var(--text1);display:none;line-height:1.5;"></div>
+
+                        <div id="video-demo-box" hidden style="margin-top:8px;display:none;">
+                            <p class="sec-hint" style="color:var(--warning);margin-bottom:6px;">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Sin GPS propio verificable: este vídeo no es apto para el estudio georreferenciado.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lgroup" id="vision-panel">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-vision-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-camera gi"></i> Visión Artificial
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-vision-body"><div class="estudio-sec">
-<details id="revision-categorias"><summary class="vision-heading" aria-label="Categorías · abrir datos y revisión" title="Abrir datos y revisión de estas categorías"><strong id="vision-count-origin">Categorías</strong></summary>
-<label>Origen<select id="origen" class="f-input"><option value="auto">Propuestas automáticas</option><option value="optica">Referencia óptica</option></select></label>
-<label>Categoría del hallazgo<select id="categoria-hallazgo" class="f-input"></select></label>
-<select id="hallazgo" aria-label="Observación de la toma" class="f-input"></select><button id="ver-hallazgo" class="f-btn secondary">Ver en vídeo</button><button id="revisar" type="button" class="f-btn secondary" disabled>Etiquetar fotograma</button>
-<script>(()=>{const editor=document.getElementById('revisar'),enlace=document.getElementById('study-label-video');const actualizar=()=>{enlace.disabled=editor.disabled;};new MutationObserver(actualizar).observe(editor,{attributes:true,attributeFilter:['disabled']});actualizar();})();</script>
-<div class="vision-action-row" aria-label="Fotogramas con hallazgos del recorrido"><button type="button" class="f-btn secondary" id="hallazgo-anterior">Fotograma anterior</button><button type="button" class="f-btn secondary" id="hallazgo-siguiente">Fotograma siguiente</button></div>
-<p class="sec-hint" id="revision-muestra" role="status">Revisa en pausa los fotogramas con hallazgos de la jornada, lote o tramo seleccionado.</p>
-<details id="study-compare-points"><summary>Comparar dos instantes</summary>
-<div class="vision-action-row"><button type="button" class="f-btn secondary" id="study-set-a">Fijar A aquí</button><button type="button" class="f-btn secondary" id="study-go-a" disabled>Ver A</button></div>
-<div class="vision-action-row"><button type="button" class="f-btn secondary" id="study-set-b">Fijar B aquí</button><button type="button" class="f-btn secondary" id="study-go-b" disabled>Ver B</button></div>
-<p class="sec-hint" role="status" id="study-compare-status"></p><button type="button" class="f-btn secondary" id="comparar-fotos" disabled>Ver A y B juntos</button>
-<dialog id="fotos-ab" aria-labelledby="fotos-ab-titulo" style="margin:auto;max-width:96vw;padding:16px;border:1px solid var(--border);background:var(--bg1);color:var(--text0)">
-<h2 id="fotos-ab-titulo">Comparar dos instantes</h2><div id="pareja-ab" style="display:flex;flex-wrap:wrap;gap:12px;max-width:1020px"></div>
-<form method="dialog"><button class="f-btn secondary">Cerrar comparación</button></form></dialog>
-</details></details><div id="vision-layers" role="group" aria-labelledby="vision-count-origin">
-                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-firmes"> Firmes <span id="vision-count-firmes">—</span></label><button type="button" id="vision-export-firmes" class="f-btn secondary study-layer-export" title="Exportar Firmes" aria-label="Exportar Firmes" disabled><i class="fa-solid fa-download"></i></button></div>
-                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-senales"> Señalización <span id="vision-count-senales">—</span></label><button type="button" id="vision-export-senales" class="f-btn secondary study-layer-export" title="Exportar Señalización" aria-label="Exportar Señalización" disabled><i class="fa-solid fa-download"></i></button></div>
-                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-marcas_viales"> Marcas Viales <span id="vision-count-marcas_viales">—</span></label><button type="button" id="vision-export-marcas_viales" class="f-btn secondary study-layer-export" title="Exportar Marcas Viales" aria-label="Exportar Marcas Viales" disabled><i class="fa-solid fa-download"></i></button></div>
-                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-contencion_balizamiento"> Contención y balizamiento <span id="vision-count-contencion_balizamiento">—</span></label><button type="button" id="vision-export-contencion_balizamiento" class="f-btn secondary study-layer-export" title="Exportar Contención y balizamiento" aria-label="Exportar Contención y balizamiento" disabled><i class="fa-solid fa-download"></i></button></div>
-                        </div></div></div></div>
-<div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-3d-body" onclick="toggleGroup(this)">
+                </button>
+                <div class="lgroup-body collapsed" id="study-vision-body">
+                    <div class="estudio-sec">
+                        <div class="vision-heading">
+                            <button type="button" id="vision-count-origin" title="Datos y revisión de las categorías" aria-haspopup="dialog" aria-controls="study-vision-details" onclick="openStudyVisionDetails()" style="font:inherit;font-weight:bold;color:inherit;background:transparent;border:0;padding:0;cursor:pointer">Categorías</button>
+                        </div>
+                        <div id="vision-layers" role="group" aria-labelledby="vision-count-origin">
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-firmes" onchange="setVisionCategoryVisibility('firmes', this.checked, {allTypes:true})"> Firmes <span id="vision-count-firmes">—</span></label><button type="button" id="vision-export-firmes" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('firmes')" title="Exportar Firmes" aria-label="Exportar Firmes" disabled><i class="fa-solid fa-download"></i></button></div>
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-senales" onchange="setVisionCategoryVisibility('senales', this.checked, {allTypes:true})"> Señalización <span id="vision-count-senales">—</span></label><button type="button" id="vision-export-senales" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('senales')" title="Exportar Señalización" aria-label="Exportar Señalización" disabled><i class="fa-solid fa-download"></i></button></div>
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-marcas_viales" onchange="setVisionCategoryVisibility('marcas_viales', this.checked, {allTypes:true})"> Marcas Viales <span id="vision-count-marcas_viales">—</span></label><button type="button" id="vision-export-marcas_viales" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('marcas_viales')" title="Exportar Marcas Viales" aria-label="Exportar Marcas Viales" disabled><i class="fa-solid fa-download"></i></button></div>
+                            <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-contencion_balizamiento" onchange="setVisionCategoryVisibility('contencion_balizamiento', this.checked, {allTypes:true})"> Contención y balizamiento <span id="vision-count-contencion_balizamiento">—</span></label><button type="button" id="vision-export-contencion_balizamiento" class="f-btn secondary study-layer-export" onclick="chooseStudyExport('contencion_balizamiento')" title="Exportar Contención y balizamiento" aria-label="Exportar Contención y balizamiento" disabled><i class="fa-solid fa-download"></i></button></div>
+                        </div>
+                        <div id="study-download-ready"></div>
+                        <div id="vision-catalog-error" role="alert" class="sec-hint"></div>
+                        <div id="vision-error" role="alert" class="sec-hint"></div>
+                        <dialog id="study-export-picker" aria-labelledby="study-export-title">
+                            <form onsubmit="confirmStudyExport(event)">
+                                <h2 id="study-export-title">Descargar capa</h2>
+                                <label for="study-gis-format">Formato de descarga</label>
+                                <select id="study-gis-format" class="f-input">
+                                    <option value="geojson">GeoJSON</option><option value="kml">KML</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="shp">Shapefile (.zip)</option>
+                                </select>
+                                <div class="vision-action-row">
+                                    <button type="button" class="f-btn secondary" onclick="this.closest('dialog').close()">Cancelar</button>
+                                    <button type="submit" class="f-btn">Descargar</button>
+                                </div>
+                            </form>
+                        </dialog>
+                    </div>
+                </div>
+                <div hidden inert>
+                        <div id="automatic-carriageway" hidden>
+                            <details id="automatic-road-plan" ontoggle="if(this.open) refreshCarriagewayView()">
+                                <summary>Esquema de carriles y arcenes</summary>
+                                <div id="automatic-n110-road-schema" hidden>
+                                    <div class="automatic-road-schema" role="img" aria-label="Dos carriles entre el margen izquierdo y el margen derecho">
+                                        <span>Margen izquierdo</span>
+                                        <span class="road-schema-lane">Carril izquierdo</span>
+                                        <span class="road-schema-lane">Carril derecho</span>
+                                        <span>Margen derecho</span>
+                                    </div>
+                                    <small>Esquema sin escala</small>
+                                </div>
+                                <svg id="automatic-road-diagram" role="img" aria-label="Calzada observada"></svg>
+                                <small id="automatic-road-plan-coverage" hidden></small>
+                            </details>
+                        </div>
+                        <details id="study-analysis">
+                            <summary>Análisis</summary>
+                            <div id="study-route-body">
+                                <div class="vision-action-row">
+                                    <button type="button" class="f-btn secondary" onclick="fitTrack()" title="Encuadrar el trayecto GPS del vídeo cargado">
+                                        <i class="fa-solid fa-expand"></i> Ver trayecto
+                                    </button>
+                                    <button type="button" id="study-analysis-start" class="f-btn secondary"
+                                            title="Preparar reproducción, transcripción, detecciones e informe."
+                                            onclick="analyzeFullVideo()">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Analizar
+                                    </button>
+                                    <button type="button" id="study-analysis-cancel" class="f-btn secondary" onclick="cancelFullVideoAnalysis()" disabled hidden>Cancelar análisis</button>
+                                </div>
+                                <div id="study-analysis-progress" role="status" class="sec-hint" style="white-space:pre-line;"></div>
+                                <div id="video-track-info" style="display:none;">
+                                    <label class="study-plan-toggle"><input type="checkbox" id="study-cenital" onchange="toggleCenital(this.checked, {encuadrar:true, abrir:true})"> Vista cenital</label>
+                                    <div id="cenital-status" role="status" class="sec-hint"></div>
+                                </div>
+                                <p id="photo-status" class="sec-hint" style="display:none;"></p>
+                                <div id="photo-controls" style="display:none;">
+                                    <div class="rc-row"><span>Fotos con GPS</span><span id="ph-count">—</span></div>
+                                    <div class="rc-row"><span>Recorrido</span><span id="ph-length">—</span></div>
+                                    <div class="vision-action-row">
+                                        <button type="button" class="f-btn secondary" onclick="playPhotoTour()"><i class="fa-solid fa-play"></i> Reproducir</button>
+                                        <button type="button" class="f-btn secondary" onclick="fitPhotos()"><i class="fa-solid fa-expand"></i> Encuadrar</button>
+                                        <button type="button" class="f-btn secondary" onclick="clearPhotos()"><i class="fa-solid fa-trash"></i> Quitar fotos</button>
+                                    </div>
+                                </div>
+                                <p id="trayecto-empty" class="sec-hint">Carga un vídeo o fotos con GPS para ver el trayecto.</p>
+                            </div>
+                        </details>
+                        <dialog id="study-vision-details" aria-labelledby="study-vision-details-title">
+                            <header class="study-vision-details-heading">
+                                <h2 id="study-vision-details-title">Datos y revisión</h2>
+                                <form method="dialog"><button type="submit" class="f-btn secondary">Cerrar</button></form>
+                            </header>
+                            <div id="vision-status" role="status" class="sec-hint"></div>
+                            <label class="vision-option" id="video-inventory-option" hidden title="Mostrar sobre el vídeo el inventario de las capas activas"><input id="video-inventory" type="checkbox" onchange="toggleVideoInventory(this.checked)"> Cajas y máscaras</label>
+                            <div id="automatic-carriageway-details" hidden>
+                                <label class="vision-option" id="automatic-visible-regions-option" hidden><input id="automatic-visible-regions" type="checkbox" onchange="refreshCarriagewayView()"> Superponer carriles y arcenes</label>
+                                <label class="vision-option" title="Incluir detecciones de otra calzada o sin calzada asignada"><input id="automatic-other-evidence" type="checkbox" onchange="toggleOtherCarriageways(this.checked)"> Otras calzadas y sin asignar</label>
+                                <details>
+                                    <summary>Resultados por calzada</summary>
+                                    <div id="automatic-scope-summary" class="sec-hint"></div>
+                                    <div id="automatic-surface-summary" class="sec-hint"></div>
+                                    <button id="download-carriageway-inventory" type="button" class="f-btn secondary" onclick="downloadCarriagewayInventory()">Descargar análisis de mi calzada</button>
+                                </details>
+                            </div>
+                        <details id="inventario-contrastado" hidden ontoggle="actualizarCapaInventario()">
+                            <summary id="inventario-contrastado-titulo">Elementos contrastados · referencia óptica</summary>
+                            <label class="f-label" for="inventario-activo">Elemento físico</label>
+                            <select id="inventario-activo" class="f-input" onchange="elegirActivoInventario()"></select>
+                            <div id="inventario-mismo-gps" hidden>
+                                <label class="f-label" for="inventario-coincidentes">Elementos en este punto del mapa</label>
+                                <select id="inventario-coincidentes" class="f-input" onchange="abrirActivoInventario(this.value)"></select>
+                            </div>
+                            <p id="inventario-ficha" class="sec-hint"></p>
+                            <label class="f-label" for="inventario-muestra">Fotograma de contraste</label>
+                            <select id="inventario-muestra" class="f-input" onchange="mostrarMuestraInventario()"></select>
+                            <p id="inventario-posicion" class="sec-hint"></p>
+                            <button id="inventario-ir" type="button" class="f-btn secondary" onclick="irAMuestraInventario()">Ver en vídeo</button>
+                            <a id="inventario-foto" hidden target="_blank" rel="noopener">Abrir fotografía de contraste</a>
+                        </details>
+                        <details id="study-mark-register" ontoggle="if(this.open) renderStudyMarkRegister()">
+                            <summary>Inventario de marcas viales</summary>
+                            <p id="study-mark-counts" class="sec-hint" role="status"></p>
+                            <label class="f-label" for="study-mark-origin">Origen de las marcas</label>
+                            <select class="f-input" id="study-mark-origin" onchange="renderStudyMarkRegister()">
+                                <option value="contraste">Referencia óptica sobre fotogramas</option>
+                                <option value="modelo">Propuestas del modelo</option>
+                            </select>
+                            <p id="study-mark-crossing" class="sec-hint"></p>
+                            <label class="f-label" for="study-mark-class">Tipo de marca</label>
+                            <select class="f-input" id="study-mark-class" onchange="renderStudyMarkRegister()"></select>
+                            <label class="f-label" for="study-mark-observation">Observación del vídeo</label>
+                            <select class="f-input" id="study-mark-observation" onchange="renderStudyMarkDetail()"></select>
+                            <p id="study-mark-detail" class="sec-hint"></p>
+                            <button type="button" class="f-btn secondary" id="study-mark-seek" onclick="seekStudyMark()">Ver fotograma</button>
+                            <a id="study-mark-photo" hidden target="_blank" rel="noopener">Abrir fotografía de la marca</a>
+                            <button type="button" class="f-btn secondary" id="study-mark-excel" onclick="downloadStudyMarkRegister()">Descargar inventario de marcas en Excel</button>
+                        </details>
+                        <div id="vision-tracking-status" role="status" class="sec-hint" hidden></div>
+                        <div id="vision-video-mask-status" role="status" class="sec-hint" hidden></div>
+                        <div id="automatic-video-status" class="sec-hint" role="status" hidden></div>
+                        <div id="automatic-frame-info" class="sec-hint" hidden></div>
+                        <div id="automatic-passages" hidden>
+                            <label class="f-label" for="automatic-passage-select">Captafaros por paso</label>
+                            <select class="f-input" id="automatic-passage-select"></select>
+                        </div>
+                        <details id="study-compare-points" hidden>
+                            <summary>Comparar dos instantes</summary>
+                            <div class="vision-action-row">
+                                <button type="button" class="f-btn secondary" id="study-set-a">Fijar A aquí</button>
+                                <button type="button" class="f-btn secondary" id="study-go-a" disabled>Ver A</button>
+                            </div>
+                            <div class="vision-action-row">
+                                <button type="button" class="f-btn secondary" id="study-set-b">Fijar B aquí</button>
+                                <button type="button" class="f-btn secondary" id="study-go-b" disabled>Ver B</button>
+                            </div>
+                            <p class="sec-hint" role="status" id="study-compare-status"></p>
+                        </details>
+                        <details id="study-review" class="study-review" hidden>
+                            <summary>Revisión en vídeo · referencia óptica</summary>
+                            <label class="f-label" for="study-review-point">Punto de revisión</label>
+                            <select id="study-review-point" class="f-input"></select>
+                            <p id="study-review-note" class="sec-hint"></p>
+                            <button id="study-review-show" type="button" class="f-btn secondary">Ver fotograma</button>
+                            <label class="vision-option" id="study-review-marks-row" hidden><input type="checkbox" id="study-review-marks"> Anotaciones de referencia óptica</label>
+                            <details id="study-review-photo"><summary>Imagen de contraste</summary>
+                                <img id="study-review-img" alt=""><span id="study-review-feedback" role="status"></span>
+                                <a id="study-review-full" target="_blank" rel="noopener" hidden>Ampliar imagen</a>
+                            </details>
+                        </details>
+                        <details id="vision-advanced"><summary>Opciones avanzadas</summary>
+                        <label class="f-label" for="vision-domain">Categoría del inventario GIS</label>
+                        <select class="f-input" id="vision-domain" onchange="selectVisionDomain()"><option value="">Todos</option></select>
+                        <label class="f-label" for="vision-class">Tipo observado</label>
+                        <select class="f-input" id="vision-class" onchange="applyVisionFilters()"><option value="">Todas</option></select>
+                        <div id="vision-models" class="sec-hint"></div>
+                        <label class="f-label" for="vision-dataset">Origen de los resultados</label>
+                        <select class="f-input" id="vision-dataset" onchange="loadVisionResults()"><option value="">Vídeo abierto · resultados de este recorrido</option></select>
+                        <div class="vision-action-row">
+                            <button class="f-btn secondary" onclick="loadVisionResults()">Consultar resultados</button>
+                            <button class="f-btn secondary" onclick="fitVisionLayers()" title="Encuadrar los resultados con posición">Encuadrar</button>
+                            <button id="vision-report" class="f-btn secondary" disabled onclick="generateVisionReport()">Informe</button>
+                        </div>
+                        <p class="sec-hint">Los resultados de otro recorrido no están vinculados al vídeo abierto.</p>
+                        <details id="vision-sign-controls"><summary>Señalización automática</summary>
+                        <p id="signs-provenance" role="status" class="sec-hint">Sin resultados cargados.</p>
+                        <button class="f-btn secondary" onclick="openSignsInventory()">Ver señales</button>
+                        <button class="f-btn secondary" onclick="launchPlugin('deteccion', this)">Analizar señales en fotografías 360</button>
+                        <p class="sec-hint">Detección automática por color y forma; posición del vehículo, no de la señal; requiere comprobación en campo.</p>
+                        <button class="f-btn" onclick="detectSignsVideo()">
+                            <i class="fa-solid fa-eye"></i> Detectar señales
+                        </button>
+                        <label class="vision-option"
+                               title="Mientras esté marcado, «Detectar señales» vuelve a analizar el vídeo entero en lugar de usar los resultados guardados. Tarda varios minutos.">
+                            <input type="checkbox" id="ia-siempre" onchange="guardarSiempreRedetectar(this.checked)">
+                            Volver a analizar el vídeo completo
+                        </label>
+                        <div id="ia-status" style="margin-top:10px;padding:8px;background:var(--bg3);
+                             border-radius:5px;font-size:11px;color:var(--text1);display:none;line-height:1.5;"></div>
+                        <div id="ia-results" style="margin-top:8px;display:none;">
+                            <div class="rc-row"><span>Señales detectadas</span><span id="ia-total">—</span></div>
+                            <label class="f-label" style="margin-top:8px;">Confianza mínima · mapa y recuadros:
+                                <span id="ia-umbral-val">0.65</span></label>
+                            <input type="range" id="ia-umbral" min="0.5" max="0.95" step="0.01" value="0.65"
+                                   style="width:100%;" oninput="applySignThreshold()">
+                            <button class="f-btn secondary" style="margin-top:6px;width:100%;" onclick="fitSignLayer()">
+                                <i class="fa-solid fa-expand"></i> Encuadrar señales
+                            </button>
+                            <button class="f-btn secondary" style="margin-top:4px;width:100%;" onclick="clearSignLayer()">
+                                <i class="fa-solid fa-trash"></i> Quitar capa
+                            </button>
+                        </div>
+                    <button class="f-btn secondary" onclick="rehacerDeteccionSenales()">Volver a detectar señales</button></details>
+                        <div id="vision-observations" style="max-height:260px;overflow:auto;"></div>
+                        </details>
+                        </dialog>
+                </div>
+            </div>
+
+            <!-- 4 · RECONSTRUCCIÓN 3D ──────────────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-3d-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-cubes gi"></i> Reconstrucción 3D
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-3d-body"><div class="estudio-sec">
-<button type="button" id="study-compare-views" class="f-btn" aria-pressed="false">Comparar vistas</button>
-<button type="button" id="study-order-views" class="f-btn secondary" title="Volver a colocar las ventanas abiertas en la cuadrícula" disabled>Ordenar ventanas</button>
-<label id="reparto-vistas" hidden>Espacio para la cartografía <input id="ancho-cartografia" type="range" min="30" max="70" value="50" aria-label="Porcentaje para la cartografía"></label>
-<details><summary>Gemelo digital</summary><button id="pagina-gemelo" class="f-btn">Abrir gemelo digital</button></details>
-<details><summary>PNOA</summary><p class="sec-hint">Ortofoto del corredor y cotas del modelo digital del terreno del IGN/CNIG.</p><button id="planta" class="f-btn secondary">Ver el corredor en planta</button></details></div></div></div>
-<div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-locucion-body" onclick="toggleGroup(this)">
+                </button>
+                <div class="lgroup-body collapsed" id="study-3d-body">
+                    <div class="estudio-sec">
+                        <button type="button" id="study-compare-views" class="f-btn" onclick="abrirComparacionVistas()">Comparar vistas</button>
+                        <button type="button" id="study-order-views" class="f-btn secondary" onclick="ordenarVentanasEstudio()" title="Volver a colocar las ventanas abiertas en la cuadrícula">Ordenar ventanas</button>
+                        <details><summary>Gemelo digital</summary>
+                        <button id="btn-granada-gemelo" class="f-btn" onclick="GranadaEstudio.abrirGemelo()">Abrir gemelo digital</button>
+                        <p id="study-cloud-clock" class="sec-hint"></p>
+                        <button hidden id="btn-station-map" class="f-btn secondary" onclick="openStudyStationMap()" disabled>Parámetros en el mapa</button>
+                        <button id="study-measure-frame" class="f-btn secondary" onclick="abrirMedicionFotograma()"><i class="fa-solid fa-ruler"></i> Medir sobre fotograma</button>
+                        <div id="study-station-map" class="sec-hint" role="region" aria-label="Consulta de estaciones"></div>
+                        <details id="study-visibility-panel" hidden>
+                            <summary>Visibilidad de parada, cruce y adelantamiento</summary>
+                            <div id="study-visibility" class="sec-hint"></div>
+                        </details>
+                        
+                        <p hidden id="nube-status" class="sec-hint" role="status">Carga un vídeo para consultar su reconstrucción.</p>
+                        
+                        </details>
+                        <details><summary>PNOA</summary>
+                        <button id="btn-pnoa-reference" class="f-btn secondary" onclick="openPnoaReference()">Abrir terreno PNOA</button>
+                        </details>
+                        
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- 5 · LOCUCIÓN ─────────────────────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-locucion-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-user-tie gi"></i> Locución
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-locucion-body"><div class="estudio-sec" id="transcript-box">
-<p class="sec-hint">Consulta el informe de las grabaciones del recorrido. Los vídeos públicos se reproducen sin audio.</p>
-<div class="sec-sep"></div><p class="f-label">Audio y transcripción</p>
-<button id="informe-voz" class="f-btn secondary">Informe de audio del recorrido</button></div></div></div>
-<div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-report-body" onclick="toggleGroup(this)">
+                </button>
+                <div class="lgroup-body collapsed" id="study-locucion-body">
+                    <div class="estudio-sec" id="transcript-box">
+                        <p class="sec-hint">Consulta la locución o graba tus comentarios mientras ves el vídeo. El informe se puede preparar sin locución.</p>
+                        <button class="f-btn secondary" id="study-locucion" onclick="abrirLocucion()" title="Locución de un técnico grabada después, sobre el vídeo (no es audio de la cámara).">
+                            <i class="fa-solid fa-user-tie"></i> Ver o grabar locución
+                        </button>
+                        <div class="sec-sep"></div>
+                        <p class="f-label">Audio y transcripción</p>
+                        <button class="f-btn secondary" onclick="cargarTranscripcionGuardada(VIDEO.currentName, true)">Transcripción</button>
+                        <button class="f-btn" onclick="transcribeNow()">
+                            <i class="fa-solid fa-microphone-lines"></i> Transcribir audio
+                        </button>
+                        <div class="sec-sep"></div>
+                        <label class="f-label" for="study-audio-source">Audio</label>
+                        <select id="study-audio-source" class="f-input"><option value="video">Del vídeo</option><option value="locucion">Locución</option></select>
+                        <button id="study-export-audio" class="f-btn secondary" onclick="exportStudyAudio()" disabled><i class="fa-solid fa-download"></i> Exportar MP3</button>
+                        <div id="study-audio-status" class="sec-hint" role="status"></div>
+                        <div id="transcript-status" style="margin-top:8px;padding:8px;background:var(--bg3);
+                             border-radius:5px;font-size:11px;color:var(--text1);display:none;line-height:1.5;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 · INFORME ─────────────────────── -->
+            <div class="lgroup">
+                <button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-report-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-file-lines gi"></i> Informe
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-report-body"><div class="estudio-sec"><select id="report-variant" class="f-input" aria-label="Contenido del informe">
+                </button>
+                <div class="lgroup-body collapsed" id="study-report-body">
+                    <div class="estudio-sec">
+                        <select id="report-variant" class="f-input" aria-label="Contenido del informe">
                             <option value="tecnico">Informe técnico completo</option>
                             <option value="resumen">Resumen del recorrido</option>
                             <option value="conservacion">Propuestas de conservación</option>
-                        </select><button id="informe" class="f-btn">
+                        </select>
+                        <button class="f-btn" onclick="generateReport({variant:document.getElementById('report-variant').value})">
                             <i class="fa-solid fa-file-lines"></i> Generar informe
                         </button>
-<details id="redaccion-local"><summary>Instrucciones de redacción</summary>
-<label class="f-label" for="report-instructions">Qué quieres destacar y para quién</label>
-<textarea id="report-instructions" class="f-input" rows="3" maxlength="4000" aria-describedby="redaccion-estado"></textarea>
-<p class="sec-hint" id="redaccion-estado" role="status">Borrador personal por recorrido y variante en este navegador. El informe preparado se consulta tal como se publicó.</p>
-</details>
-<script>
-(()=>{
-    const grupo=document.getElementById('media-video-select'),variante=document.getElementById('report-variant');
-    const panel=document.getElementById('redaccion-local'),nota=document.getElementById('report-instructions'),estado=document.getElementById('redaccion-estado');
-    const aviso=estado.textContent;
-    const clave=()=>grupo.value && 'granada:redaccion:'+grupo.value+':'+variante.value;
-    function cargar(){
-        const id=clave();
-        nota.disabled=!id;
-        try{nota.value=id?localStorage.getItem(id)||'':'';estado.textContent=aviso;}
-        catch{nota.value='';nota.disabled=true;estado.textContent='El navegador impide guardar el borrador local.';}
-    }
-    panel.addEventListener('toggle',()=>{if(panel.open)cargar();});
-    for(const selector of [grupo,variante])selector.addEventListener('change',cargar);
-    nota.addEventListener('input',()=>{
-        const id=clave();if(!id)return;
-        try{if(nota.value)localStorage.setItem(id,nota.value);else localStorage.removeItem(id);estado.textContent=nota.value?'Borrador guardado en este navegador.':'Borrador borrado.';}
-        catch{estado.textContent='No se pudo guardar el borrador local.';}
-    });
-})();
-</script></div></div></div>
-<button id="btn-reset-estudio" type="button" class="f-btn secondary">
+                        <details>
+                            <summary>Instrucciones de redacción</summary>
+                            <label class="f-label" for="report-instructions">Qué quieres destacar y para quién</label>
+                            <textarea id="report-instructions" class="f-input" rows="3" maxlength="4000"></textarea>
+                        </details>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-reset-estudio" type="button" class="f-btn secondary" onclick="reiniciarEstudio()">
                 <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reiniciar estudio
             </button>
-</div></div>
-<div id="tab-layers" class="tab-pane"><div class="estudio-sec"><label><input id="traza" type="checkbox" checked> Trayectoria GPS de la cámara</label><label><input id="seguir" type="checkbox" checked> Seguir vehículo</label></div></div>
-<div id="tab-filter" class="tab-pane"><div class="estudio-sec"><label>Filtrar observaciones por categoría<select id="filtro" class="f-input"></select></label><div id="conteos"></div><button id="buscar-observaciones" class="f-btn secondary">Ver observaciones de la toma</button></div></div>
-<div id="tab-tools" class="tab-pane"><div class="estudio-sec"><button id="encuadrar" class="f-btn">Encuadrar recorrido</button><button id="descargar" class="f-btn secondary">Descargar etiquetas locales</button></div></div>
-<div id="tab-pk" class="tab-pane"><div class="estudio-sec"><label>Pasos por hitos oficiales<select id="hito" class="f-input"></select></label><button id="ver-hito" class="f-btn secondary">Ver paso en vídeo</button></div></div>
-<div id="tab-plugins" class="tab-pane"><div class="estudio-sec"><button id="complemento-gemelo" class="f-btn">Gemelo digital del recorrido</button><button id="complemento-informe" class="f-btn secondary">Informe del recorrido</button></div></div></aside>
-<main id="center"><div id="map-toolbar">
-        <button id="tb-sidebar" class="tb-btn" title="Panel (Alt+P)" aria-label="Panel lateral" aria-expanded="true" aria-controls="sidebar">
+        </div>
+    </div>
+
+    <!-- ─── TAB: COMPLEMENTOS ─── -->
+    <div class="tab-pane" id="tab-plugins">
+        <div id="desktop-destinos" class="estudio-sec" role="region" aria-label="Estudios y materiales" hidden></div>
+        <div style="padding:10px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span style="color:var(--text2);font-size:11px;flex:1;">Se abren en su propia ventana.</span>
+                <button id="plugins-refresh" class="f-btn secondary" style="width:auto;" onclick="loadPluginsTab()" title="Consultar disponibilidad y estado">Actualizar</button>
+            </div>
+            <div id="plugins-list" style="display:flex;flex-direction:column;gap:6px;">
+                <div class="tr-empty">Cargando complementos…</div>
+            </div>
+            <details class="service-status">
+                <summary>Estado de los servicios</summary>
+                <ul>
+                    <li class="luz" id="luzGis" title="Mapa y datos de la plataforma"><i class="punto" aria-hidden="true"></i>Mapa <b>…</b></li>
+                    <li class="luz" id="luzInformes" title="Informe técnico con las evidencias del recorrido"><i class="punto" aria-hidden="true"></i>Informes <b>…</b></li>
+                    <li class="luz" id="luzIa" title="Asistente de redacción opcional"><i class="punto" aria-hidden="true"></i>Asistente de redacción <b>…</b></li>
+                    <li class="luz" id="luzWhisper" title="Transcripción automática del audio"><i class="punto" aria-hidden="true"></i>Transcripción <b>…</b></li>
+                    <li class="luz" id="luzGemelo" title="Reconstrucción 3D del tramo"><i class="punto" aria-hidden="true"></i>Reconstrucción 3D <b>…</b></li>
+                </ul>
+            </details>
+        </div>
+    </div>
+
+</div><!-- /sidebar -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     CENTRO
+═══════════════════════════════════════════════════════════ -->
+<div id="center">
+
+    <!-- Toolbar -->
+    <div id="map-toolbar">
+        <button id="tb-sidebar" class="tb-btn" onclick="toggleSidebar()" title="Panel (Alt+P)" aria-label="Panel lateral" aria-expanded="true" aria-controls="sidebar">
             <i class="fa-solid fa-bars"></i>
         </button>
         <div class="tb-sep"></div>
@@ -1696,77 +2423,249 @@
         <div class="tb-sep"></div>
 
         <!-- Herramientas rápidas -->
-        <button class="tb-btn active" id="tb-identify" title="Identificar (I)" aria-label="Identificar">
+        <button class="tb-btn active" id="tb-identify" onclick="activateTool('identify')" title="Identificar (I)" aria-label="Identificar">
             <i class="fa-solid fa-circle-info"></i><span class="tb-text"> Identificar</span>
         </button>
-        <button class="tb-btn" id="tb-dist" title="Medir distancia (D)">
+        <button class="tb-btn" id="tb-dist" onclick="activateTool('measureDist')" title="Medir distancia (D)">
             <i class="fa-solid fa-ruler-horizontal"></i>
         </button>
-        <button class="tb-btn" id="tb-area" title="Medir área (A)">
+        <button class="tb-btn" id="tb-area" onclick="activateTool('measureArea')" title="Medir área (A)">
             <i class="fa-solid fa-draw-polygon"></i>
         </button>
 
         <div class="tb-sep"></div>
-        <button class="tb-btn" id="tb-street" title="Abrir Street View en este punto" aria-label="Abrir Street View">
+        <button class="tb-btn" onclick="openStreetView()" title="Abrir Street View en este punto" aria-label="Abrir Street View">
             <i class="fa-solid fa-street-view"></i><span class="tb-text"> Street View</span>
         </button>
-        <select id="study-basemap" class="tb-btn" aria-label="Mapa base" title="Mapa base"><option value="osm">OpenStreetMap</option><option value="pnoa">Ortofoto PNOA</option><option value="ign">Ejes IGN</option></select>
+        <select id="study-basemap" class="tb-btn" aria-label="Mapa base" title="Mapa base" onchange="changeBase(this.value, document.querySelector('.bm-thumb[data-base='+this.value+']'))">
+            <option value="osm">OpenStreetMap</option>
+            <option value="pnoa">Ortofoto PNOA</option>
+            <option value="ign">IGN Base</option>
+            <option value="topo">Topográfico MTN</option>
+        </select>
 
         <div id="tb-spacer"></div>
 
-        <button id="tb-results" class="tb-btn" title="Panel resultados" aria-expanded="false" aria-controls="results-panel">
+        <button id="tb-results" class="tb-btn" onclick="toggleResults()" title="Panel resultados" aria-expanded="false" aria-controls="results-panel">
             <i class="fa-solid fa-table-list"></i> Resultados
             <span id="results-count" style="background:var(--accent2);color:#fff;border-radius:8px;padding:1px 5px;font-size:10px;margin-left:2px;display:none;">0</span>
         </button>
-        <button class="tb-btn" id="ajustar" title="Ver recorrido completo" aria-label="Ver recorrido completo">
+        <button class="tb-btn" onclick="geolocate()" title="Mi ubicación (G)">
             <i class="fa-solid fa-location-crosshairs"></i>
         </button>
-        <button class="tb-btn" id="tb-fullscreen" title="Pantalla completa (F)">
+        <button class="tb-btn" id="tb-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa (F)">
             <i class="fa-solid fa-expand"></i>
         </button>
 
         <div class="tb-sep"></div>
         <div id="coords-bar">Mueve el ratón sobre el mapa</div>
     </div>
-<div id="map-wrap"><div id="map" role="region" tabindex="0" aria-label="Mapa interactivo"></div><div id="loading-indicator">
+
+    <!-- Mapa -->
+    <div id="map-wrap">
+        <div id="map" role="region" tabindex="0" aria-label="Mapa interactivo"></div>
+
+        <!-- Popup -->
+        <div id="popup" class="ol-popup" style="display:none;">
+            <div class="popup-hdr">
+                <span id="popup-title">Información</span>
+                <button type="button" onclick="closePopup()" aria-label="Cerrar información">&times;</button>
+            </div>
+            <div class="popup-body" id="popup-body"></div>
+            <div class="popup-actions" id="popup-actions"></div>
+        </div>
+
+        <!-- Chips de filtros activos -->
+        <div id="active-filters"></div>
+
+        <!-- Loading -->
+        <div id="loading-indicator">
             <div class="mini-spin"></div>
-            <span id="loading-text">Cargando el mapa del recorrido…</span>
-        </div><div id="results-panel">
-    <div class="rp-hdr">
-        <i class="fa-solid fa-table-list" style="color:var(--accent);"></i>
-        <span>Resultados</span>
-        <button type="button" id="cerrar-resultados" aria-label="Cerrar resultados"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-    </div>
-    <div id="results-list">
-        <div id="rp-empty">
-            <i class="fa-solid fa-magnifying-glass-location"></i>
-            Pulsa en una entidad del mapa o dibuja una medida.
+            <span id="loading-text">Cargando...</span>
+        </div>
+
+        <!-- Reproductor de vídeo flotante -->
+        <div id="video-player" class="sin-inventario-video" style="display:none;">
+            <div id="vp-bar">
+                <i class="fa-solid fa-video" style="color:var(--accent)"></i>
+                <span id="vp-title">Vídeo georreferenciado</span>
+            </div>
+            <video id="vp-video" controls preload="metadata"></video>
+            <form id="vp-seek-form" novalidate>
+                <label for="vp-seek-time">Tiempo (s)</label>
+                <input id="vp-seek-time" type="text" inputmode="decimal" placeholder="—" title="Tiempo actual. Escribe un segundo y pulsa Ir."
+                    autocomplete="off" aria-describedby="vp-seek-feedback">
+                <button id="vp-seek-button" type="submit">Ir</button>
+                <button id="vp-measure-frame" type="button" onclick="abrirMedicionFotograma()" title="Medir sobre una imagen con geometría del gemelo">Medir</button>
+                <span id="vp-seek-feedback" role="status" aria-live="polite"></span>
+            </form>
+            <div id="vp-speed-field"><span id="vp-speed-label">Velocidad (km/h)</span><span id="vp-speed-value" aria-labelledby="vp-speed-label">—</span></div>
+            <form id="vp-pk-form" novalidate>
+                <label for="vp-pk-input">PK</label>
+                <input id="vp-pk-input" type="text" placeholder="—" title="PK actual. Escribe un PK y pulsa Ir." autocomplete="off" aria-describedby="vp-pk-feedback vp-pk-reference">
+                <button id="vp-pk-button" type="submit">Ir</button>
+                <span id="vp-pk-feedback" role="status" aria-live="polite"></span>
+                <small id="vp-pk-reference"></small>
+            </form>
+            <div id="vp-subtitle"></div>
+        </div>
+
+        <!-- Visor de foto flotante -->
+        <div id="photo-viewer" style="display:none;">
+            <div id="pv-bar">
+                <i class="fa-solid fa-camera-retro" style="color:var(--accent)"></i>
+                <span id="pv-title">Foto</span>
+                <span id="pv-readout"></span>
+            </div>
+            <img id="pv-img" alt="foto">
+            <div id="pv-pano" style="display:none;width:100%;height:38vh;background:#000;"></div>
+            <div id="pv-nav">
+                <button onclick="stepPhoto(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <span id="pv-pos">—</span>
+                <button onclick="stepPhoto(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <!-- Ventana de transcripción en vivo -->
+        <div id="transcript-window" style="display:none;">
+            <div id="tw-bar">
+                <i class="fa-solid fa-comment-dots" style="color:var(--accent)"></i>
+                <span id="tw-title">Transcripción</span>
+                <span id="tw-state"></span>
+            </div>
+            <div id="tw-body" style="display:flex;gap:0;flex:1;min-height:0;">
+                <div id="tw-list" style="flex:1.4;min-width:0;"></div>
+                <div id="tw-keywords" style="flex:1;min-width:120px;border-left:1px solid var(--bg3);
+                     padding:8px;overflow-y:auto;">
+                    <div style="font-size:10px;font-weight:700;color:var(--text2);
+                         text-transform:uppercase;margin-bottom:6px;">
+                        <i class="fa-solid fa-tags"></i> Palabras clave</div>
+                    <div id="tw-kw-chips" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+                </div>
+            </div>
         </div>
     </div>
-    
-</div><details id="leyenda-recorrido"><summary>Leyenda</summary><div><span class="clave traza"></span>GPS de cámara</div><div><span class="clave eje"></span>Eje IGN del recorrido</div><div><span class="clave hito"></span>Hito DERA con paso registrado</div><div><span class="clave coche"></span>Posición del vídeo</div><div id="fuente-fondo"></div></details><div id="aviso-mapa" role="status" hidden></div><div id="pagina-geo" hidden></div><div id="video-player" hidden>
-<div id="vp-bar"><i class="fa-solid fa-video" aria-hidden="true"></i><span id="vp-title"></span>
-<span class="win-controls"><button class="win-ctl" id="vp-aparte" title="Abrir en ventana aparte" aria-label="Abrir en ventana aparte"><i class="fa-solid fa-up-right-from-square"></i></button><button class="win-ctl" id="vp-restaurar" title="Restaurar posición y tamaño" aria-label="Restaurar posición y tamaño"><i class="fa-solid fa-rotate-left"></i></button><span class="vp-separador"></span><button class="win-ctl" id="vp-minimizar" title="Minimizar / restaurar" aria-label="Minimizar / restaurar"><i class="fa-solid fa-window-minimize"></i></button><button class="win-ctl" id="vp-maximizar" title="Maximizar / restaurar" aria-label="Maximizar / restaurar"><i class="fa-solid fa-window-maximize"></i></button><button class="win-ctl" id="vp-close" title="Cerrar" aria-label="Cerrar vídeo"><i class="fa-solid fa-xmark"></i></button></span></div>
-<div id="vp-tools"><div class="vp-tools-row"><form id="vp-seek-form"><label for="segundo">Tiempo (s)</label><input id="segundo" type="number" step="any" min="0"><button id="ir">Ir</button></form>
-<div id="vp-speed-field"><span id="vp-speed-label">Velocidad (km/h)</span><span id="vp-speed-value" aria-labelledby="vp-speed-label">—</span></div>
-<form id="vp-pk-form"><label for="vp-pk-input">PK</label><input id="vp-pk-input" list="vp-hitos" placeholder="—" autocomplete="off" disabled><datalist id="vp-hitos"></datalist><button id="vp-pk-button" disabled>Ir</button><output id="pk-actual" hidden></output></form>
-<button id="vp-measure-frame" type="button" aria-pressed="false" disabled>Medir</button></div></div>
-<div id="imagen"><video controls playsinline preload="auto" id="vp-video"></video><svg id="cajas" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Observaciones visibles"></svg>
-<svg id="vp-regla" preserveAspectRatio="none" aria-label="Medición sobre el fotograma" hidden></svg><output id="vp-mensaje" role="status" hidden></output></div></div></div>
-<article id="documento" hidden></article><div id="status-bar">
-        <div class="sb-item"><i class="fa-solid fa-circle" style="color:var(--success);font-size:7px;"></i> <span id="estado" role="status">Cargando…</span></div>
+
+    <!-- Status bar -->
+    <div id="status-bar">
+        <div class="sb-item"><i class="fa-solid fa-circle" style="color:var(--success);font-size:7px;"></i> Operativo</div>
         <div class="sb-sep"></div>
         <div class="sb-item"><i class="fa-solid fa-magnifying-glass"></i> Zoom: <b id="sb-zoom">—</b></div>
         <div class="sb-sep"></div>
         <div class="sb-item"><i class="fa-solid fa-ruler"></i> 1:<b id="sb-scale">—</b></div>
         <div class="sb-sep"></div>
         <div class="sb-item"><i class="fa-solid fa-layer-group"></i> Capas activas: <b id="sb-layers">0</b></div>
-        <div id="status-right">IGN/CNIG · DERA</div>
-    </div></main></div>
-<dialog id="editor"><form method="dialog"><button aria-label="Cerrar">Cerrar</button></form><h2>Etiquetar fotograma</h2><p id="identidad"></p>
-<div class="edicion-fotograma"><canvas id="foto-edicion"></canvas><div>
-<label>Observación<select id="objeto-edicion" class="f-input"></select></label><label>Categoría<select id="clase" class="f-input"></select></label>
-<label>Etiqueta<input id="etiqueta" class="f-input" maxlength="160"></label><p>Para dibujar o cambiar la caja, marca dos esquinas opuestas en la imagen.</p>
-<button id="guardar" class="f-btn">Guardar en este navegador</button><p id="estado-editor" role="status"></p><ul id="guardadas"></ul></div></div></dialog>
-</div><script src="cliente-pages.js"></script><script src="vendor/ol/ol.js"></script><script src="gemelo-recorrido-ligero.js"></script><script src="gemelo-pages.js"></script><script src="mapa-pages.js"></script><script src="publica.js"></script>
-</body></html>
+        <div id="status-right">Cartografía: IGN España · OSM · DGT</div>
+    </div>
+
+</div><!-- /center -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL RESULTADOS
+═══════════════════════════════════════════════════════════ -->
+<div id="results-panel">
+    <div class="rp-hdr">
+        <i class="fa-solid fa-table-list" style="color:var(--accent);"></i>
+        <span>Resultados</span>
+        <button type="button" onclick="toggleResults()" aria-label="Cerrar resultados"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div id="results-list">
+        <div id="rp-empty">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            Haz clic en el mapa o activa capas para ver resultados aquí
+        </div>
+    </div>
+    <div id="rp-stats" style="display:none;">
+        <span><i class="fa-solid fa-circle-info"></i> <b id="rp-total">0</b> elementos</span>
+        <span><i class="fa-solid fa-skull"></i> <b id="rp-muertos">0</b> muertos</span>
+        <span><i class="fa-solid fa-person-falling"></i> <b id="rp-heridos">0</b> heridos</span>
+    </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- Context menu -->
+<div id="ctx-menu">
+    <div class="ctx-item" onclick="ctxAction('zoom-in')"><i class="fa-solid fa-magnifying-glass-plus"></i> Acercar aquí</div>
+    <div class="ctx-item" onclick="ctxAction('zoom-out')"><i class="fa-solid fa-magnifying-glass-minus"></i> Alejar</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="ctxAction('street-view')"><i class="fa-solid fa-street-view"></i> Street View</div>
+    <div class="ctx-item" onclick="ctxAction('copy-coords')"><i class="fa-solid fa-copy"></i> Copiar coordenadas</div>
+    <div class="ctx-item" onclick="ctxAction('add-note')"><i class="fa-solid fa-location-pin"></i> Añadir nota aquí</div>
+    <div class="ctx-item" onclick="ctxAction('clear-notes')"><i class="fa-solid fa-eraser"></i> Borrar anotaciones</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="ctxAction('measure-here')"><i class="fa-solid fa-ruler"></i> Medir desde aquí</div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+</div><!-- /#shell -->
+
+<script src="map-legend.js"></script>
+<script src="lenguaje-tecnico.js"></script>
+<script src="gemelo-seleccion.js"></script>
+<script src="datos-trazado.js?v=20261118-parametros"></script>
+<script src="visibilidad-trazado.js?v=20261118-miguel"></script>
+<script src="gis-core.js?v=20261201-etiquetador-n110"></script>
+<script src="revision-visual.js?v=20261127-panel-va"></script>
+<script src="carriageway-inventory.js"></script>
+<script src="carriageway-surfaces.js"></script>
+<script src="automatic-video.js?v=20261127-panel-va"></script>
+<script src="estudio-enlace.js"></script>
+<script src="cenital-view.js"></script>
+<script src="detection-view.js"></script>
+<script src="firme-tramos.js"></script>
+<script src="vision-tracking.js"></script>
+<script src="contencion-balizamiento.js"></script>
+<script src="orden-mapa.js"></script>
+<script src="locucion.js?v=20261118-grabacion"></script>
+
+<script src="medicion-fotograma.js?v=20261118-medicion"></script>
+<script src="informe-estado.js?v=20261127-informe"></script>
+<script src="study-analysis.js"></script>
+<script src="terreno-pnoa.js"></script>
+<script src="reconstruccion-estudio.js"></script>
+<script src="comparar-vistas.js"></script>
+<script src="barra-video.js"></script>
+<script src="accidente-paso.js"></script>
+<script src="study-export-formats.js"></script>
+<script src="study-exports.js"></script>
+<script src="inventario-contrastado.js"></script>
+
+<script>
+compactarBarraVideo({studyLayout:true});
+async function mostrarDestinosDeEscritorio() {
+    const panel = document.getElementById('desktop-destinos');
+    const api = window.pywebview?.api;
+    if (!api?.listar_destinos || !panel.hidden) return;
+    try {
+        const grupos = await api.listar_destinos();
+        const contenido = document.createDocumentFragment();
+        for (const [nombre, destinos] of Object.entries(grupos)) {
+            const titulo = document.createElement('h3');
+            titulo.className = 'f-label';
+            titulo.textContent = nombre;
+            contenido.append(titulo);
+            for (const destino of destinos) {
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'f-btn secondary';
+                boton.textContent = destino;
+                boton.addEventListener('click', () => {
+                    api.abrir_destino(destino).catch(() => showToast('No se ha podido abrir ' + destino));
+                });
+                contenido.append(boton);
+            }
+        }
+        panel.replaceChildren(contenido);
+        panel.hidden = false;
+    } catch {
+        showToast('No se han podido cargar los estudios y materiales.');
+    }
+}
+window.addEventListener('pywebviewready', mostrarDestinosDeEscritorio, {once:true});
+if (window.pywebview?.api) mostrarDestinosDeEscritorio();
+</script>
+<script src="granada-api.js"></script><script src="gemelo-recorrido-ligero.js"></script><script src="gemelo-pages.js"></script><script src="granada-programa.js"></script><script src="granada-estudio.js"></script></body>
+</html>

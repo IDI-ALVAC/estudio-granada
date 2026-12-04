@@ -1,0 +1,224 @@
+{
+  "tomas": [
+    {
+      "video": "GX010022.MP4",
+      "sha256": "0cad8ed32777a94d178f5f20e95ce917e876ebe0d8839b7e733778d9b769c13d",
+      "rotulo": "Carretera sin identificar · PK sin confirmar · 08:58:50"
+    },
+    {
+      "video": "GX010023.MP4",
+      "sha256": "318607560bee7123a2792d295d9c366d10029f1794d3ef47dcc472572a670a6c",
+      "rotulo": "Carretera sin identificar · PK sin confirmar · 09:17:11"
+    },
+    {
+      "video": "GX010024.MP4",
+      "sha256": "4039c9a69bdfac377b93b23e9ecb25e5fd77cb319e052094ee67eed635b794d0",
+      "rotulo": "GR-3402 · PK ref. ≈ 3+000–15+900"
+    },
+    {
+      "video": "GX010025.MP4",
+      "sha256": "0dd4efcce6675c0b9df6d52ec0a3de2bd4bcfc38abe207101595ab25a53ca47b",
+      "rotulo": "GR-3310 · PK ref. ≈ 1+000–11+000"
+    },
+    {
+      "video": "GX010026.MP4",
+      "sha256": "bb94634f53d02f0814b293cbceb98851bb184851b62520ad2319b3173febb00c",
+      "rotulo": "GR-3310 · PK ref. ≈ 11+500–13+000"
+    },
+    {
+      "video": "GX010027.MP4",
+      "sha256": "b2d10edd712ce0e1a65a88ccbe43db86bad8365cde8e2986886305332e8f9b0e",
+      "rotulo": "GR-4304 (declarada) · PK sin confirmar · 09:58:02"
+    },
+    {
+      "video": "GX010028.MP4",
+      "sha256": "58c8c9d3819a5ff2ebc0c3ff5ac5e12167383dfa8e3935cbfa7da3a379a654d9",
+      "rotulo": "GR-4304 (declarada) · PK sin confirmar · 09:59:34"
+    },
+    {
+      "video": "GX010029.MP4",
+      "sha256": "b671fd68617fd5770889724ee05ebe73b75f459062b2f570bda0914edade8f7e",
+      "rotulo": "GR-4304 (declarada) · PK sin confirmar · 10:00:59"
+    },
+    {
+      "video": "GX010030.MP4",
+      "sha256": "697941af4d9702a98b62d8bb9068e62903c3a082c01a1d4143b12434d2072b8e",
+      "rotulo": "GR-4304 (declarada) · PK sin confirmar · 10:02:50"
+    },
+    {
+      "video": "GX010031.MP4",
+      "sha256": "7d668ef4578b9348136382df68b6156b2a918e174bebde20aa3bc95cbaa50440",
+      "rotulo": "GR-4304 (declarada) · PK sin confirmar · 10:04:30"
+    },
+    {
+      "video": "GX010032.MP4",
+      "sha256": "fe23a02ae9ed7d6ae293d079d6d9191e14e9757eccc4ea26d538b8fec8740aed",
+      "rotulo": "GR-4304 (declarada) · PK sin confirmar · 10:06:18"
+    },
+    {
+      "video": "GX010033.MP4",
+      "sha256": "567d3d924ea82047db205b2331fb8f26d2c602c98c0ea4a59d152ebb738bfad1",
+      "rotulo": "GR-4304 · PK ref. ≈ 0+000–4+000"
+    },
+    {
+      "video": "GX010034.MP4",
+      "sha256": "2f3fb49c5ce4a536b2d6d75557d8bf40535c3067da0d869d82a8d67bbfefa546",
+      "rotulo": "GR-4401 · PK ref. ≈ 0+000–2+000"
+    },
+    {
+      "video": "GX010035.MP4",
+      "sha256": "659fc5b7e285b5a6cf8956c5bc2c9d85ad88eb8f3aa0abc54904bc2988a4781c",
+      "rotulo": "GR-4403 · PK ref. ≈ 5+500–9+000"
+    },
+    {
+      "video": "GX010036.MP4",
+      "sha256": "77c992aa4c72b729605f9221e4e2e6dd02a2cc10da1b00e9ac5adf1c85a01d1f",
+      "rotulo": "Carretera sin identificar · PK sin confirmar · 11:01:16"
+    },
+    {
+      "video": "GX010037.MP4",
+      "sha256": "169e3b3c3983c9a252305e3c6899f056166543f3f9da6719719cc58c23711bc0",
+      "rotulo": "GR-4402 · PK ref. ≈ 1+000–14+000"
+    },
+    {
+      "video": "GX010038.MP4",
+      "sha256": "b536f366b00801db9892f0eb117f96e8a73dc79aa7f17eb6543e58147cc4144c",
+      "rotulo": "GR-3410 · PK ref. ≈ 22+000–24+000"
+    },
+    {
+      "video": "GX010039.MP4",
+      "sha256": "cc004e9f62f296de1fda77141e5f8c735176c52de15ed2d4a5b5c0d8d5cc63b0",
+      "rotulo": "GR-3410 · PK ref. ≈ 11+000–21+600"
+    },
+    {
+      "video": "GX010040.MP4",
+      "sha256": "9330d665c3cc06ab6a9b5c662d061e118940c79eb05cf475e35cf8b8c17d744e",
+      "rotulo": "GR-3407 · PK ref. ≈ 6+100–10+000"
+    },
+    {
+      "video": "GX010041.MP4",
+      "sha256": "de37b15fc3e8fad256c7926d47f65ff8344251b5a2904ab37b1be013388dd9b6",
+      "rotulo": "GR-3407 · PK ref. ≈ 5+300–6+000"
+    },
+    {
+      "video": "GX010042.MP4",
+      "sha256": "7353584685fb4063d76b042105bbedf04f66f07f29254f1e98f0e0e06c62b74e",
+      "rotulo": "GR-3407 · PK ref. ≈ 0+500–5+100"
+    },
+    {
+      "video": "GX010043.MP4",
+      "sha256": "0d2aff96f13173e3ecc3132bfa7a92e2b2d6b2b59e24d3f07b9b6af81a508200",
+      "rotulo": "GR-3409 · PK ref. ≈ 5+100–6+000"
+    },
+    {
+      "video": "GX010044.MP4",
+      "sha256": "116cd9abef57ea991e8004c2fe28c0662f995f01a902ff871d48a314df894025",
+      "rotulo": "GR-3409 · PK ref. ≈ 1+000–5+100"
+    },
+    {
+      "video": "GX010045.MP4",
+      "sha256": "552c8a5d3103e1ef3d300285bf9121907e6043ad6b85d3983689b837b40e27ab",
+      "rotulo": "GR-3416 · PK ref. ≈ 0+700–5+000"
+    },
+    {
+      "video": "GX010046.MP4",
+      "sha256": "dd273723f154560e6ccfa162089f861ac5c461908999d3873f1100608b04b460",
+      "rotulo": "GR-3408 · PK ref. ≈ 16+000–20+000"
+    },
+    {
+      "video": "GX010047.MP4",
+      "sha256": "ea0ff5970bb0cfae4c5a056bb3fe234079265328e0eb25cb591b3cf487b155f1",
+      "rotulo": "GR-3408 (declarada) · PK sin confirmar"
+    },
+    {
+      "video": "GX010048.MP4",
+      "sha256": "93a17d946690dd641912c152c29c35bed6f2866d70f61d7d9863cef7062641d7",
+      "rotulo": "GR-3408 · PK ref. ≈ 5+300–15+000"
+    },
+    {
+      "video": "GX010049.MP4",
+      "sha256": "7ffbd0033f1279e54ca5d7ff33e1d7e15fb96890f90857a41478c38ca8ef9832",
+      "rotulo": "GR-3408 · PK ref. ≈ 4+700–5+000"
+    },
+    {
+      "video": "GX010050.MP4",
+      "sha256": "2ab2a9b8f9cab76a879c7f06fb8c09f0145bf367f9ec42c08f1605987c625f81",
+      "rotulo": "GR-3408 · PK ref. ≈ 2+600–4+600"
+    },
+    {
+      "video": "GX010051.MP4",
+      "sha256": "091e94308ef4e4eb1a59bb386a5bac4503ea423f0b570b1111a3d61219de9052",
+      "rotulo": "GR-3408 · PK ref. ≈ 1+000–2+400"
+    },
+    {
+      "video": "GX010052.MP4",
+      "sha256": "5a9bfcf66f7e1d69ff216b79cddc98fec5dd6e871da27fcb0fa14ae351232265",
+      "rotulo": "GR-3401 · PK ref. ≈ 6+000–12+000"
+    },
+    {
+      "video": "GX010053.MP4",
+      "sha256": "8f0ccaf3825becbca58b8fae4d1873ccb2a09b184767c2e3d54bbf64b2a9892b",
+      "rotulo": "GR-3401 · PK ref. 5+000"
+    },
+    {
+      "video": "GX010054.MP4",
+      "sha256": "5ebb05a9f4fce5bc5c1152de06fe8ca4e808cd31ea4c645b0ddd01b56146bfc7",
+      "rotulo": "GR-3405 · PK ref. ≈ 0+000–5+000"
+    },
+    {
+      "video": "GX010055.MP4",
+      "sha256": "949f8df333aef2f2efc73689d5bcd0e775a6986ff5b8622438be1c84beb9d9ef",
+      "rotulo": "GR-3417 · PK ref. ≈ 3+000–8+100"
+    },
+    {
+      "video": "GX010056.MP4",
+      "sha256": "d8ef6297e2c787e7f9a07f18a92d13f4a89dd9095b2117f8298f3f4b9b8f3ff7",
+      "rotulo": "GR-3419 · PK ref. ≈ 0+000–6+000 / GR-3424 · PK sin confirmar"
+    },
+    {
+      "video": "GX010057.MP4",
+      "sha256": "3adf24ddb36b81de2d41556a7c12fd89088ec7cb24f1fd85dd945f45b55b08d0",
+      "rotulo": "GR-3424 · PK ref. 1+000–5+000"
+    },
+    {
+      "video": "GX010058.MP4",
+      "sha256": "d757a4c052a69ce8eb3c00535e921661bcc9e0b2321fe899cadf136623393f9c",
+      "rotulo": "GR-3103 · PK ref. ≈ 1+000–6+000"
+    },
+    {
+      "video": "GX010059.MP4",
+      "sha256": "38c48321274b1409788d3a9c5ac170a080492dc29ac07bc83880443392995655",
+      "rotulo": "GR-3101 · PK ref. ≈ 4+000–5+700"
+    },
+    {
+      "video": "GX010060.MP4",
+      "sha256": "04a1337fbf98c7698e09e8fcd25383cf2ae397a2ae0374000a846e1731745ec3",
+      "rotulo": "GR-3101 · PK ref. ≈ 5+700–9+000"
+    },
+    {
+      "video": "GX010061.MP4",
+      "sha256": "e2d8839d88bf4449838bfee2c17d8053456b4e1718d6e9beaa1194993606b7b4",
+      "rotulo": "GR-3102 · PK ref. ≈ 0+000–4+000"
+    },
+    {
+      "video": "GX010062.MP4",
+      "sha256": "ef39b0e5da99543af74eee1b10937a65d31de07a061cd7a0cd1c7a6794e99d83",
+      "rotulo": "GR-3418 · PK ref. ≈ 1+000–4+000"
+    },
+    {
+      "video": "GX010063.MP4",
+      "sha256": "c5acb8bdf118d5d37c563feb9c790094b00739b9825cf86ac8da56d13c506feb",
+      "rotulo": "Carretera sin identificar · PK sin confirmar · 17:19:50"
+    },
+    {
+      "video": "GX010064.MP4",
+      "sha256": "e690659bd26caf140562bded7c566fb27bd1c7075abe0361c227086c436004f1",
+      "rotulo": "GR-3305 · PK ref. ≈ 1+000–4+000"
+    },
+    {
+      "video": "GX010065.MP4",
+      "sha256": "1876331b5bd2639828a0aa9e7bd075e4e9130264e77987c1d89d0d4d6847f130",
+      "rotulo": "GR-3304 · PK ref. ≈ 2+000–6+000"
+    }
+  ]
+}
