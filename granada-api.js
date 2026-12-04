@@ -18,10 +18,26 @@
         return result;
     }
     const jsonFile = async path => (await read(path)).json();
+    async function catalogFile(path) {
+        const url=new URL(path,root);
+        const options=path==='revision-optica.json'?{cache:'no-cache'}:{};
+        let result;
+        try {
+            result=await fetchResource(url,options);
+        } catch(error) {
+            if(!(error instanceof TypeError))throw error;
+        }
+        if(!result || result.status===408 || result.status>=500) {
+            await new Promise(resolve=>setTimeout(resolve,300));
+            result=await fetchResource(url,{cache:'reload'});
+        }
+        if(!result.ok)throw Error('No se pudo leer '+path+' (HTTP '+result.status+').');
+        return result.json();
+    }
     async function catalogue() {
         if (!cataloguePromise) cataloguePromise = Promise.all([
-            jsonFile('datos/catalogo.json'), jsonFile('manifest-video.json'), jsonFile('granada-rotulos.json'),
-            jsonFile('revision-optica.json')
+            catalogFile('datos/catalogo.json'), catalogFile('manifest-video.json'), catalogFile('granada-rotulos.json'),
+            catalogFile('revision-optica.json')
         ]).then(([data,manifest,labels,revision]) => {
             const chapters = new Map(manifest.capitulos.map(m=>[m.video,m]));
             const rows = new Map();

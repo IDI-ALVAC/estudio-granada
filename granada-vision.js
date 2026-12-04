@@ -17,6 +17,8 @@
             for(const [name,row] of catalogo.rows)
                 if(base[name]?.sha256!==row.sha256)throw Error('El índice y el vídeo tienen huellas diferentes.');
             datos=catalogo;indice=base;
+            const error=el('vision-error');
+            if(error?.textContent.startsWith('Índice de fichas · '))error.textContent='';
         }).catch(e=>{lectura=null;throw e;});
         return lectura;
     }
@@ -125,7 +127,10 @@
                 catch(e){el('vision-error').textContent='Índice de fichas · '+e.message;}
             };
         }
-        window.addEventListener('granada:recorrido',actualizarGrupo);
+        window.addEventListener('granada:recorrido',()=>{
+            if(datos)actualizarGrupo();
+            else cargar().then(actualizarGrupo).catch(e=>{el('vision-error').textContent='Índice de fichas · '+e.message;});
+        });
         el('media-video-select')?.addEventListener('change',()=>setTimeout(actualizarGrupo,0));
         cargar().then(actualizarGrupo).catch(e=>{el('vision-error').textContent='Índice de fichas · '+e.message;});
     }

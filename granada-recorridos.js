@@ -1,7 +1,6 @@
 // Las coordenadas temporales del grupo se traducen a segundos del original antes de utilizar Estudio.
 (() => {
     'use strict';
-    const urlCatalogo = new URL('datos/catalogo.json', document.currentScript.src);
     const chapter = document.getElementById('media-video-select');
     const groups = document.createElement('select');
     groups.id = 'granada-recorrido';
@@ -137,23 +136,24 @@
             open(i,p.inicio_s+t-p.inicio_continuo_s,!currentVideo().paused);
         }
     });
-    const loadNative = loadMediaVideos;
     loadMediaVideos = async () => {
         const request = ++generation;
         const previous = active, previousIndex = index, el = currentVideo(), previousTime = el.currentTime;
         loading = true;
         try {
-            const [,data] = await Promise.all([loadNative(), (async () => {
-                const response = await fetch(urlCatalogo);
-                if (!response.ok) throw Error('No se pudo leer el catálogo de recorridos de Granada.');
-                return response.json();
-            })()]);
+            const {rows,data}=await GranadaAPI.catalogue();
             if (request!==generation) return;
             for (const g of data.grupos) for (const p of g.partes) {
-                const meta = data.capitulos[p.video], v = APP_STATE.studyVideos?.get(p.video);
+                const meta = data.capitulos[p.video], v = rows.get(p.video);
                 if (!v || v.sha256!==meta?.sha256 || !(0<=p.inicio_s && p.inicio_s<p.fin_s &&
                       p.fin_s<=meta.frames/meta.fps+.041))
                     throw Error('Identidad o intervalo no válido en el recorrido '+g.nombre+'.');
+            }
+            APP_STATE.studyVideos=rows;
+            if(!APP_STATE.requestedStudyVideoHandled) {
+                chapter.replaceChildren(...Array.from(rows.values(),v=>new Option(v.label,encodeURIComponent(v.name))));
+                await loadRequestedStudyVideo();
+                if(request!==generation)return;
             }
             catalogue=data;
             groups.replaceChildren(...[['jornada','Total'],['lote','Lotes'],['tramo','Carreteras']].map(([tipo,nombre])=>{
