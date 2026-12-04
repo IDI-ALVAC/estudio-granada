@@ -77,7 +77,70 @@
     visionMaskRings=m=>window.GranadaAPI?.esMascara(m)?GranadaAPI.anillos(m):pintarAnillos(m);
     visionMaskMatchesAlignedVideo=e=>window.GranadaAPI?.esMascara(e?.mask)?GranadaAPI.alineada(e):alineada(e);
     visionMaskMatchesPlayback=(m,e,verificar)=>window.GranadaAPI?.esMascara(m)?GranadaAPI.alineada(e):compatible(m,e,verificar);
+    function instalarImagenInventario() {
+        const panel=elem('inventario-contrastado'),dialogo=elem('study-vision-details');
+        const figura=document.createElement('figure');
+        figura.style.cssText='margin:.5rem 0';
+        const pie=document.createElement('figcaption');
+        pie.className='sec-hint';
+        pie.setAttribute('role','status');
+        const imagen=(id,alt)=>{
+            const img=document.createElement('img');
+            img.id=id;img.alt=alt;
+            img.style.cssText='display:block;max-width:100%;height:auto;margin:.35rem 0';
+            return img;
+        };
+        const fotograma=imagen('granada-inventario-fotograma','Fotograma completo de la toma');
+        const recorte=imagen('granada-inventario-recorte','Detalle del elemento');
+        figura.append(pie);elem('inventario-foto').after(figura);
+        let solicitud=null,clave='';
+        function vaciar() {
+            solicitud?.abort();solicitud=null;clave='';
+            figura.replaceChildren(pie);pie.textContent='';
+            fotograma.removeAttribute('src');recorte.removeAttribute('src');
+        }
+        async function cargar() {
+            const m=muestraInventarioActual(),catalogo=inventarioEstudio.catalogo;
+            if (!dialogo.open || !panel.open || panel.hidden || !m || catalogo?.video!==VIDEO.currentName ||
+                catalogo.video_sha256!==VIDEO.sourceSha) {vaciar();return;}
+            const nueva=[catalogo.video_sha256,m.id,m.frame].join('@');
+            if (nueva===clave)return;
+            vaciar();clave=nueva;
+            if (!Array.isArray(m.bbox_xywh_normalizada)) {pie.textContent='Sin imagen de contraste asociada.';return;}
+            const controller=solicitud=new AbortController();
+            pie.textContent='Cargando el fotograma de la toma…';
+            try {
+                const query=new URLSearchParams({file:catalogo.video,id:m.id});
+                const response=await fetch('/api/inventario-fotograma?'+query,{signal:controller.signal});
+                const data=await response.json();
+                if (controller.signal.aborted)return;
+                if (!response.ok || !data.ok)throw Error(data.error||'No se pudo leer la imagen de contraste.');
+                if (data.id!==m.id || data.video_sha256!==catalogo.video_sha256 || data.frame!==m.frame ||
+                    Math.abs(data.t-m.pts_s)>=.0001)throw Error('La imagen recibida corresponde a otro fotograma.');
+                Object.assign(fotograma.dataset,{id:data.id,frame:data.frame,pts:data.t,video:data.video});
+                fotograma.src=data.imagenes.frame;recorte.src=data.imagenes.crop;
+                await Promise.all([fotograma.decode(),recorte.decode()]);
+                if (controller.signal.aborted)return;
+                pie.textContent='Fotograma '+m.frame+' · '+data.t.toLocaleString('es-ES')+' s. Debajo se muestra el recorte del elemento.';
+                figura.append(fotograma,recorte);
+            } catch(error) {
+                if (!controller.signal.aborted) {
+                    clave='';pie.textContent=error.message;
+                    const boton=document.createElement('button');
+                    boton.type='button';boton.className='f-btn secondary';boton.textContent='Reintentar fotografía';
+                    boton.onclick=cargar;figura.append(boton);
+                }
+            }
+        }
+        const mostrar=mostrarMuestraInventario;
+        mostrarMuestraInventario=()=>{mostrar();cargar();};
+        panel.addEventListener('toggle',cargar);
+        dialogo.addEventListener('toggle',cargar);
+        dialogo.addEventListener('close',vaciar);
+        document.addEventListener('study-video-changed',vaciar);
+    }
     document.addEventListener('DOMContentLoaded',()=>{
+        instalarImagenInventario();
         for(const [key,capa] of Object.entries(layers)){
             const control=elem('chk-'+key);
             if(!control||control.type!=='checkbox')continue;

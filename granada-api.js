@@ -229,14 +229,19 @@
             v.videoWidth===p.proxy_size[0] && v.videoHeight===p.proxy_size[1] &&
             o.frame>=0 && o.frame<p.frame_count && o.frame/p.fps===o.t && o.source_fps===p.fps;
     }
-    async function photo(d,row,id,signal) {
+    async function photo(d,row,id,signal,inventory=false) {
         let frame,obs;
-        for (const sample of d.muestras) {
-            obs=sample.observaciones.find(o=>o.id===id);
-            if (obs) {frame=sample.frame;break;}
+        if (inventory) {
+            obs=d.referencias.find(r=>r.id===id);
+            frame=obs?.frame;
+        } else {
+            for (const sample of d.muestras) {
+                obs=sample.observaciones.find(o=>o.id===id);
+                if (obs) {frame=sample.frame;break;}
+            }
         }
         if (!obs || !Array.isArray(obs.bbox)) return response({ok:false,error:'Observación sin recorte en esta toma.'},404);
-        const key=d.sha256+'@'+id;
+        const key=[d.sha256,inventory,id,frame].join('@');
         if (lastPhoto?.key===key) return response(lastPhoto.data);
         const m=row.playback;
         const snapshot=(player,time)=>{
@@ -277,30 +282,47 @@
             const time=await new Promise((resolve,reject)=>{
                 const fail=()=>reject(new Error('No se pudo verificar el fotograma de la copia de reproducción.'));
                 abort.signal.addEventListener('abort',fail,{once:true});player.onerror=fail;
-                if (abort.signal.aborted || typeof player.requestVideoFrameCallback!=='function') {fail();return;}
+                if (abort.signal.aborted) {fail();return;}
+                const target=frame/d.fps;
+                // Un vídeo separado del documento puede decodificar sin presentar al compositor.
+                // Se lee el PTS de la imagen decodificada antes de capturar sus píxeles.
+                const decoded=()=>{
+                    if (abort.signal.aborted || player.seeking || player.readyState<2 || typeof VideoFrame!=='function') return;
+                    let decodedFrame;
+                    try {
+                        decodedFrame=new VideoFrame(player);
+                        const t=decodedFrame.timestamp/1e6;
+                        if (Math.abs(t-target)<.0001) resolve(t);
+                    } catch (_) {
+                        // El navegador puede entregar el fotograma en el siguiente evento.
+                    } finally { decodedFrame?.close(); }
+                };
                 const present=(_,info)=>{
-                    if (Math.abs(info.mediaTime-frame/d.fps)<.0001) resolve(info.mediaTime);
+                    if (Math.abs(info.mediaTime-target)<.0001) resolve(info.mediaTime);
                     else if (!abort.signal.aborted) player.requestVideoFrameCallback(present);
                 };
-                player.requestVideoFrameCallback(present);
+                player.requestVideoFrameCallback?.(present);
+                player.onseeked=decoded;
+                player.onloadeddata=decoded;
                 player.onloadedmetadata=()=>{
                     if (player.videoWidth!==m.proxy_size[0] || player.videoHeight!==m.proxy_size[1]) {fail();return;}
                     player.currentTime=(frame+.3)/d.fps;
                 };
-                player.src=m.public_url;
+                player.src=media;
             });
             return snapshot(player,time);
         } finally {
             clearTimeout(timer);
             abort.abort();
             signal?.removeEventListener('abort',relay);
-            player.onloadedmetadata=null;player.onerror=null;player.removeAttribute('src');player.load();
+            player.onloadedmetadata=null;player.onloadeddata=null;player.onseeked=null;player.onerror=null;
+            player.removeAttribute('src');player.load();
         }
     }
     let lastPhoto;
     const routes=new Set(['videos','media-videos','study-videos','playback','track','video-track','media-telemetry',
         'study-analysis','vision-capabilities','vision-detections','vision-tracking','vision-video-masks',
-        'signs-cache','detection-evidence','firme-tramos']);
+        'signs-cache','detection-evidence','inventario-fotograma','firme-tramos']);
     async function responder(url,options={}) {
         const path=url.pathname;
         if (!path.startsWith('/api/')) return null;
@@ -320,6 +342,7 @@
             if (api==='firme-tramos') return response({...vector([]),metadata:{video:name,motivo:'Sin clasificación de firme por hectómetro acreditada.'}});
             if (api==='detection-evidence' && !url.searchParams.has('id')) return response({items:{},video:name});
             const d=await clip(name);
+            if (api==='inventario-fotograma') return await photo(d,row,url.searchParams.get('id'),options.signal,true);
             if (api==='detection-evidence') return await photo(d,row,url.searchParams.get('id'),options.signal);
             if (['video-track','track','media-telemetry'].includes(api)) return response(await track(d,row,data));
             if (api==='study-analysis') return response({ok:true,video:name,video_sha256:row.sha256,medios:row.medios,
