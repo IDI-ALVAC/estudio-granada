@@ -20,12 +20,16 @@
     const jsonFile = async path => (await read(path)).json();
     async function catalogue() {
         if (!cataloguePromise) cataloguePromise = Promise.all([
-            jsonFile('datos/catalogo.json'), jsonFile('manifest-video.json'), jsonFile('granada-rotulos.json')
-        ]).then(([data,manifest,labels]) => {
+            jsonFile('datos/catalogo.json'), jsonFile('manifest-video.json'), jsonFile('granada-rotulos.json'),
+            jsonFile('revision-optica.json')
+        ]).then(([data,manifest,labels,revision]) => {
             const chapters = new Map(manifest.capitulos.map(m=>[m.video,m]));
             const rows = new Map();
             for (const {video:name,sha256,rotulo:label} of labels.tomas) {
                 const c=data.capitulos[name], m=chapters.get(name);
+                const revisada=revision.tomas[name];
+                if (revision.version!==1 || revisada?.sha256!==sha256 || revisada.proxy_sha256!==m?.sha256 ||
+                    !Array.isArray(revisada.altas)) throw Error('La revisión óptica no corresponde a esta toma.');
                 if (!label || rows.has(name) || !validHash(sha256) || c?.sha256!==sha256 ||
                     m?.sha256_original!==sha256 || !validHash(c.datos_sha256) || !validHash(m.sha256) ||
                     c.frames!==m.fotogramas || c.fps!==m.fps || m.audio!==false || !m.src) {
@@ -41,18 +45,18 @@
                     track:{found:c.posiciones_gps>0,source:'gpmf-gopro',points:c.posiciones_gps,fresh:true},
                     playback,automatic_video:false,vision_video_masks:false,nube:{available:false},
                     conteos:c.conteos,fotogramas_analizados:c.fotogramas_analizados,
-                    referencias_opticas:c.referencias_opticas};
+                    referencias_opticas:c.referencias_opticas+revisada.altas.length};
                 rows.set(name,row);
             }
             if (rows.size!==44 || rows.size!==chapters.size || rows.size!==Object.keys(data.capitulos).length)
                 throw new Error('No coinciden las 44 identidades del estudio.');
             rowsByName=rows;
-            return {rows, data};
+            return {rows, data, revision};
         }).catch(error=>{cataloguePromise=null;throw error;});
         return cataloguePromise;
     }
     async function clip(name) {
-        const {data,rows}=await catalogue(), c=data.capitulos[name];
+        const {data,rows,revision}=await catalogue(), c=data.capitulos[name];
         if (!rows.has(name)) throw new Error('La toma no figura en el catálogo de Granada.');
         if (activeClips.has(name)) return activeClips.get(name);
         const job=(async()=>{
@@ -65,6 +69,22 @@
             if (result.video!==name || result.sha256!==c.sha256 || result.fps!==c.fps || result.frames!==c.frames ||
                 result.width!==c.width || result.height!==c.height)
                 throw new Error('Los datos no corresponden a la toma elegida.');
+            const revisada=revision.tomas[name];
+            result.revision=revisada;
+            const samples=new Map(result.muestras.map(sample=>[sample.frame,sample]));
+            for(const baja of revisada.descartes){
+                const sample=samples.get(baja.frame);
+                const i=sample?.observaciones.findIndex(o=>o.id===baja.id && o.categoria===baja.categoria && o.clase===baja.tipo);
+                if(!Number.isInteger(i) || i<0) throw Error('La propuesta descartada no coincide con su fotograma.');
+                sample.observaciones.splice(i,1);
+            }
+            for (const r of revisada.altas) {
+                const sample=samples.get(r.frame);
+                if (!sample || !Object.hasOwn(categories,r.categoria)) throw Error('Referencia sin fotograma analizado.');
+                result.referencias.push(r);
+                sample.observaciones.push({id:r.id,categoria:r.categoria,clase:r.tipo,etiqueta:r.tipo+' · revisión óptica',
+                    bbox:r.bbox,confianza:null,optica:true});
+            }
             return result;
         })();
         activeClips.set(name,job);
@@ -146,13 +166,13 @@
     }
     const barrierClasses=new Set(['BA','BH','IPN','PS','CP','PR']);
     const groupFor = (category,code) => {
-        if (category==='Contención y balizamiento') return barrierClasses.has(code)?'contencion':'balizamiento';
+        if (category==='Contención y balizamiento') return barrierClasses.has(code) || /barrera|pretil|guardarraíl/i.test(code)?'contencion':'balizamiento';
         return {'Firmes':'firmes','Señalización':'senales','Marcas Viales':'marcas_viales'}[category];
     };
     function inventario(d,datosSha) {
         const elementos=d.referencias.map(r=>{
             const t=r.frame/d.fps,camara=cameraAt(d.tramos,t),grupo=groupFor(r.categoria,r.tipo);
-            return {id:r.id,grupo,clase:r.tipo,descripcion:r.tipo,lado:'sin determinar',
+            return {id:r.id,grupo,clase:r.tipo,descripcion:r.detalle ? r.tipo+' · '+t.toFixed(2)+' s' : r.tipo,soporte:r.detalle,lado:'sin determinar',
                 t,pts_s:t,frame:r.frame,camara,vinculos:[],evidencias:[{id:r.id,frame:r.frame,t,pts_s:t,
                     bbox_xywh_normalizada:r.bbox,origen:r.origen,camara}]};
         });
@@ -176,15 +196,19 @@
                     video_sha256:d.sha256} : null;
                 items.push({id:o.id,domain:categories[o.categoria],group,class_name:o.clase,class_label:o.etiqueta,
                     confidence:o.confianza,bbox:o.bbox,segmentation:mask,geometry_type:mask?'segmentation':'bbox',
-                    frame:sample.frame,t,source_fps:d.fps,source:'granada-'+categories[o.categoria],
-                    source_video:d.video,association:'verified',review_status:'pendiente',evaluation_complete:false,
+                    frame:sample.frame,t,source_fps:d.fps,source:(o.optica?'optica-':'granada-')+categories[o.categoria],
+                    source_video:d.video,association:'verified',review_status:o.optica?'revision_optica_asistida':'pendiente',
+                    state:o.optica?'Revisión óptica asistida sobre el fotograma del vídeo':undefined,evaluation_complete:false,
                     position_reference:'video_camera',lat:p?.lat??null,lon:p?.lon??null,road:road||'',pk});
             }
         }
         return {ok:true,association:'verified',video:d.video,video_sha256:d.sha256,observations:items,
             sources:Object.entries(categories).map(([label,id])=>({id:'granada-'+id,domain:id,
                 label:id==='senal'?'Propuestas geométricas por color y forma':label+' · propuestas automáticas',
-                sha256:data.capitulos[d.video].datos_sha256,kind:'prepared',parameters:{source_fps:d.fps}})),
+                sha256:data.capitulos[d.video].datos_sha256,kind:'prepared',parameters:{source_fps:d.fps}})).concat(
+                [...new Set(d.revision.altas.map(r=>r.categoria))].map(label=>({id:'optica-'+categories[label],
+                    domain:categories[label],label:label+' · revisión óptica asistida',kind:'prepared',
+                    sha256:d.revision.proxy_sha256,parameters:{source_fps:d.fps}}))),
             warnings:['Cada observación corresponde a un fotograma muestreado. La posición GPS sitúa la cámara.'],
             inventario_contrastado:inventario(d,data.capitulos[d.video].datos_sha256)};
     }
@@ -214,30 +238,8 @@
         if (!obs || !Array.isArray(obs.bbox)) return response({ok:false,error:'Observación sin recorte en esta toma.'},404);
         const key=d.sha256+'@'+id;
         if (lastPhoto?.key===key) return response(lastPhoto.data);
-        const player=document.createElement('video');
-        player.preload='auto';player.muted=true;player.playsInline=true;player.crossOrigin='anonymous';
-        const abort=new AbortController();
-        const relay=()=>abort.abort();
-        signal?.addEventListener('abort',relay,{once:true});
-        if (signal?.aborted) relay();
-        const timer=setTimeout(relay,25000);
-        try {
-            const m=row.playback;
-            const time=await new Promise((resolve,reject)=>{
-                const fail=()=>reject(new Error('No se pudo verificar el fotograma de la copia de reproducción.'));
-                abort.signal.addEventListener('abort',fail,{once:true});player.onerror=fail;
-                if (abort.signal.aborted || typeof player.requestVideoFrameCallback!=='function') {fail();return;}
-                const present=(_,info)=>{
-                    if (Math.abs(info.mediaTime-frame/d.fps)<.0001) resolve(info.mediaTime);
-                    else if (!abort.signal.aborted) player.requestVideoFrameCallback(present);
-                };
-                player.requestVideoFrameCallback(present);
-                player.onloadedmetadata=()=>{
-                    if (player.videoWidth!==m.proxy_size[0] || player.videoHeight!==m.proxy_size[1]) {fail();return;}
-                    player.currentTime=(frame+.3)/d.fps;
-                };
-                player.src=m.public_url;
-            });
+        const m=row.playback;
+        const snapshot=(player,time)=>{
             const width=player.videoWidth,height=player.videoHeight;
             function image(x,y,w,h) {
                 const canvas=document.createElement('canvas');
@@ -254,6 +256,40 @@
                 imagenes:{frame:image(0,0,width,height),crop:image(x,y,w,h)}};
             lastPhoto={key,data};
             return response(data);
+        };
+        // El clic sobre una caja ya tiene el fotograma presentado en el reproductor.
+        const visible=typeof VIDEO==='object' && VIDEO.el;
+        const corriente=typeof videoOverlayTime==='function' && visible ? videoOverlayTime() : null;
+        const media=window.GranadaEscritorio?.videoURL?.(d.video) || m.public_url;
+        if(visible && visible.paused && !visible.seeking && VIDEO.currentName===d.video &&
+            VIDEO.sourceSha===d.sha256 && visible.currentSrc===new URL(media,root).href &&
+            visible.videoWidth===m.proxy_size[0] && visible.videoHeight===m.proxy_size[1] &&
+            Number.isFinite(corriente) && Math.abs(corriente-frame/d.fps)<.0001)
+            return snapshot(visible,corriente);
+        const player=document.createElement('video');
+        player.preload='auto';player.muted=true;player.playsInline=true;player.crossOrigin='anonymous';
+        const abort=new AbortController();
+        const relay=()=>abort.abort();
+        signal?.addEventListener('abort',relay,{once:true});
+        if (signal?.aborted) relay();
+        const timer=setTimeout(relay,25000);
+        try {
+            const time=await new Promise((resolve,reject)=>{
+                const fail=()=>reject(new Error('No se pudo verificar el fotograma de la copia de reproducción.'));
+                abort.signal.addEventListener('abort',fail,{once:true});player.onerror=fail;
+                if (abort.signal.aborted || typeof player.requestVideoFrameCallback!=='function') {fail();return;}
+                const present=(_,info)=>{
+                    if (Math.abs(info.mediaTime-frame/d.fps)<.0001) resolve(info.mediaTime);
+                    else if (!abort.signal.aborted) player.requestVideoFrameCallback(present);
+                };
+                player.requestVideoFrameCallback(present);
+                player.onloadedmetadata=()=>{
+                    if (player.videoWidth!==m.proxy_size[0] || player.videoHeight!==m.proxy_size[1]) {fail();return;}
+                    player.currentTime=(frame+.3)/d.fps;
+                };
+                player.src=m.public_url;
+            });
+            return snapshot(player,time);
         } finally {
             clearTimeout(timer);
             abort.abort();
