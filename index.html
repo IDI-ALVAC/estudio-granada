@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Granada · Estudio de carretera</title>
+<!doctype html><html lang="es" data-edicion-publica="true"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Granada · Estudio de carretera</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="vendor/ol/ol.css"><link rel="stylesheet" href="vendor/fontawesome/css/all.min.css"><style>
     .study-review { margin:8px 0; border-top:1px solid var(--border); padding-top:6px; }
     .study-review summary { cursor:pointer; color:var(--accent); padding:5px 0; }
@@ -318,8 +318,6 @@
     .estudio-sec { padding: 10px; }
     .estudio-sec > .f-btn { width: 100%; }
     .estudio-sec > .f-btn + .f-btn { margin-top: 6px; }
-    #study-open-inventory { margin-top: 6px; }
-    #study-open-inventory[hidden] { display: none; }
     .estudio-sec .sec-sep { border-top: 1px solid var(--border); margin: 10px 0; }
     .estudio-sec .sec-hint { color: var(--text2); font-size: 11px; line-height: 1.5; }
     #cenital-status:empty { display:none; }
@@ -1128,7 +1126,451 @@
         .pf-secondary > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
         .pf-secondary strong { font-size: 14px; font-variant-numeric: tabular-nums; }
         .pf-conditions { margin: 0 0 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; line-height: 1.4; color: var(--text2); }
-    </style><link rel="stylesheet" href="publica.css"></head><body><header class="app-navigation">
+    </style>
+<style id="estilo-plataforma">
+    :root {
+        --azul: #165A9E;
+        --texto: #182738;
+        --tenue: #4F6175;
+        --borde: #B8C6D5;
+        --fila: #EEF4FA;
+        --bg2: var(--fila);
+        --bg3: #E4EDF6;
+        --bg4: #D5E2EF;
+        --border: var(--borde);
+        --accent: var(--azul);
+        --accent2: var(--azul);
+        --text0: var(--texto);
+        --text1: #344B61;
+        --text2: var(--tenue);
+        --control-borde: #788DA2;
+        --control-activo: #E5EFF9;
+        --control-hover: #154D85;
+        --radio-control: 3px;
+        --radio-ventana: 5px;
+        --sombra-ventana: 0 6px 22px rgba(24,39,56,.20);
+        --mapa-leyenda-sombra: 0 3px 12px rgba(24,39,56,.17);
+    }
+
+    .app-navigation {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 0 12px;
+        background: var(--bg0);
+        border-bottom: 1px solid var(--border);
+    }
+    .app-navigation h1 {
+        flex: 0 0 auto;
+        margin-right: 14px;
+        padding-right: 14px;
+        border-right: 1px solid var(--border);
+        font-size: 15px;
+        font-weight: 700;
+    }
+    nav#navegacion {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        gap: 4px;
+        padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        background: var(--bg0);
+    }
+    nav#navegacion .stab {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 5px 12px;
+        white-space: nowrap;
+        background: var(--bg0);
+        border: 1px solid transparent;
+        border-radius: var(--radio-control);
+        color: var(--text1);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    nav#navegacion .stab:hover { background: var(--bg2); color: var(--text0); }
+    nav#navegacion .stab.active {
+        background: var(--accent);
+        color: var(--bg0);
+        border-color: var(--accent);
+        font-weight: 700;
+    }
+    .service-status { border: 1px solid var(--border); background: var(--bg0); margin-top: 12px; }
+    .service-status summary { cursor: pointer; padding: 8px; font-weight: 600; }
+    .service-status ul { list-style: none; padding: 0 8px 8px; }
+    .service-status .luz { display: flex; gap: 6px; align-items: center; padding: 4px 0; font-size: 12px; }
+    .service-status .luz b { margin-left: auto; text-align: right; }
+    .service-status .punto { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--text2); }
+    .service-status .punto.on { background: var(--ok); }
+    .service-status .punto.off { background: var(--aviso); }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    .f-btn, .tb-btn, .f-chip, .f-input,
+    #vp-seek-button, #vp-pk-button, #vp-inventory, #vp-measure-frame {
+        border-radius: var(--radio-control);
+    }
+    .f-btn {
+        min-height: 32px;
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        color: var(--bg0);
+    }
+    .f-btn:hover:not(:disabled) { background: var(--control-hover); filter: none; }
+    .f-btn.secondary, .tb-btn, .f-chip, .f-input,
+    #vp-seek-button, #vp-pk-button, #vp-inventory, #vp-measure-frame {
+        border: 1px solid var(--control-borde);
+        color: var(--text1);
+        background: var(--bg0);
+    }
+    .f-btn.secondary:hover:not(:disabled), .tb-btn:hover, .f-chip:hover,
+    #vp-seek-button:hover, #vp-pk-button:hover, #vp-inventory:hover, #vp-measure-frame:hover {
+        background: var(--bg2);
+        color: var(--accent);
+    }
+    .f-btn:disabled { filter: none; cursor: not-allowed; }
+    #video-pane .lgroup { border-color: var(--control-borde); border-radius: var(--radio-control); }
+    #video-pane .lgroup-hdr {
+        min-height: 40px;
+        padding: 8px 11px;
+        background: var(--bg0);
+        color: var(--text0);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    #video-pane .lgroup-hdr:hover { background: var(--bg2); }
+    #video-pane .lgroup-hdr[aria-expanded="true"] {
+        background: var(--control-activo);
+        color: var(--accent);
+        box-shadow: inset 3px 0 var(--accent);
+    }
+    #video-pane .lgroup-hdr .chevron { margin-left: auto; color: var(--text1); }
+
+    #study-vision-body .estudio-sec { padding:8px 10px; }
+    :is(#study-vision-body, #study-vision-details) details { border-top:1px solid var(--border); }
+    :is(#study-vision-body, #study-vision-details) summary { padding:6px 0; font-size:12px; cursor:pointer; }
+    :is(#study-vision-body, #study-vision-details) details .f-btn { margin-block:3px; }
+    :is(#study-vision-body, #study-vision-details) .f-input { padding:5px 7px; font-size:11px; }
+    :is(#study-vision-body, #study-vision-details) .sec-hint { margin-block:3px; line-height:1.35; }
+    :is(#study-vision-body, #study-vision-details) .sec-hint:empty { display:none; }
+    :is(#study-vision-body, #study-vision-details) .f-label { margin-block:4px 2px; }
+    #study-vision-details {
+        position:fixed; inset:auto 12px 12px auto; z-index:1400; margin:0;
+        width:min(390px, calc(100vw - 24px)); max-height:min(70vh, 550px); overflow:auto;
+        padding:0 12px 12px; color:var(--text1); background:var(--bg0); border:1px solid var(--border);
+        border-radius:var(--radio-ventana); box-shadow:var(--sombra-ventana);
+    }
+    .study-vision-details-heading {
+        position:sticky; top:0; display:flex; align-items:center; justify-content:space-between;
+        gap:10px; padding:8px 0; background:var(--bg0); border-bottom:1px solid var(--border);
+    }
+    .study-vision-details-heading h2 { font-size:14px; }
+    #study-export-picker {
+        width:min(320px,90vw); padding:16px; border:1px solid var(--border);
+        border-radius:5px; background:var(--bg1); color:var(--text0);
+    }
+    #study-export-picker::backdrop { background:#172a4090; }
+    #study-export-picker h2 { margin:0 0 12px; font-size:16px; }
+    #study-export-picker select { margin:4px 0 12px; width:100%; }
+    .study-vision-details-heading .f-btn { margin:0; }
+    #automatic-road-diagram:not([hidden]) { display:block; width:100%; }
+    .automatic-road-schema {
+        display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:2px; margin-block:4px;
+    }
+    .automatic-road-schema > span {
+        display:grid; place-items:center; min-height:46px; padding:4px 2px; text-align:center;
+        font-size:10px; color:var(--text1); background:var(--bg2); border:1px dashed var(--border);
+    }
+    .automatic-road-schema > .road-schema-lane { color:var(--text0); background:var(--bg3); border-style:solid; }
+    .vision-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; }
+    .vision-heading .f-input { width:auto; max-width:45%; }
+    .study-layer-row { display:flex; align-items:center; gap:4px; }
+    .study-layer-row .vision-option { flex:1; min-width:0; }
+    .study-layer-row > .study-layer-export { width:28px; min-height:28px; flex:0 0 28px; padding:4px; margin:0; }
+    #study-vision-body .vision-option[hidden] { display:none; }
+    .vision-option:not([hidden]) { display:flex; align-items:center; gap:6px; min-height:28px; padding:1px 0; border:0; font-size:12px; cursor:pointer; }
+    .vision-option input { flex:none; width:14px; height:14px; margin:0; accent-color:var(--accent); }
+    .vision-option span { margin-left:auto; color:var(--text2); font-size:10px; text-align:right; }
+    .vision-action-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+    :is(#study-vision-body, #study-vision-details) .vision-action-row .f-btn { flex:1 1 auto; width:auto; padding:6px 8px; }
+    #study-compare-points .vision-action-row { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:stretch; margin-top:4px; }
+    #study-compare-points .vision-action-row button { margin:0; min-width:0; white-space:normal; }
+    .study-plan-toggle { display:flex; align-items:center; gap:6px; padding:5px 0; cursor:pointer; font-size:12px; }
+    .study-plan-toggle input { margin:0; accent-color:var(--azul); }
+    #btn-reset-estudio { width: auto; margin: 4px 0 0; padding: 5px 10px; }
+    .tb-btn.active, .f-chip.active, #vp-inventory[aria-pressed="true"] {
+        background: var(--control-activo);
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+    #vp-seek-button, #vp-pk-button, #vp-inventory, #vp-measure-frame { padding: 4px 9px; font: inherit; }
+
+    #vp-tools {
+        flex: 0 0 auto;
+        padding: 5px 8px;
+        border-top: 1px solid var(--border);
+        background: var(--bg1);
+        font-size: 12px;
+    }
+    #vp-tools .vp-tools-row, #vp-tools .vp-tools-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    #vp-tools .vp-tools-row { justify-content: space-between; flex-wrap: wrap; gap: 5px 8px; }
+    #vp-tools .vp-tools-actions { max-width: 100%; flex-wrap: wrap; }
+    #vp-tools #vp-seek-form, #vp-tools #vp-pk-form {
+        flex: 0 1 auto;
+        flex-wrap: nowrap;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font: inherit;
+    }
+    #vp-tools label { font-weight: 600; }
+    #vp-tools #vp-seek-time { width: 54px; }
+    #vp-tools #vp-pk-input { width: 66px; }
+    #vp-tools #vp-seek-time, #vp-tools #vp-pk-input {
+        min-height: 27px;
+        background: var(--bg0);
+        border-color: var(--control-borde);
+        border-radius: var(--radio-control);
+    }
+    #vp-tools [aria-invalid="true"] { border-color: var(--danger) !important; }
+    #vp-tools button, #vp-tools .vp-layers-fallback > summary {
+        min-height: 27px;
+        padding: 3px 7px;
+        font: inherit;
+        font-weight: 600;
+    }
+    #vp-layers-toggle, #vp-tools .vp-layers-fallback > summary {
+        border: 1px solid var(--control-borde);
+        border-radius: var(--radio-control);
+        background: var(--bg0);
+        color: var(--text1);
+        cursor: pointer;
+    }
+    #vp-layers-toggle::after { content: ' ▾'; }
+    #vp-layers-toggle:hover, #vp-tools .vp-layers-fallback > summary:hover { background: var(--bg2); color: var(--accent); }
+    #vp-tools .vp-tools-feedback span:not(:empty) { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+    #vp-tools [hidden] { display: none !important; }
+    #vp-tools .vp-tools-row:has(#vp-speed-field) { justify-content: flex-start; align-items: flex-end; gap: 5px 10px; }
+    #vp-tools:has(#vp-speed-field) :is(#vp-seek-form,#vp-pk-form) {
+        display: grid; grid-template-columns: auto auto; gap: 2px 3px; align-items: center;
+    }
+    #vp-tools:has(#vp-speed-field) label { grid-column: 1 / -1; }
+    #vp-tools:has(#vp-speed-field) label, #vp-speed-label {
+        color: var(--text1); font-size: 11px; font-weight: 600; line-height: 1.2;
+    }
+    #vp-speed-field { display: grid; gap: 2px; }
+    #vp-speed-value, #vp-tools:has(#vp-speed-field) :is(#vp-seek-time,#vp-pk-input) {
+        box-sizing: border-box; height: 27px; padding: 3px 6px; border: 1px solid var(--control-borde);
+        border-radius: var(--radio-control); background: var(--bg1); color: var(--text0); font-variant-numeric: tabular-nums;
+    }
+    #vp-speed-value { display: flex; align-items: center; }
+    #vp-pk-reference:not(:empty) { display: block; margin-top: 3px; color: var(--text2); }
+    #vp-layers-menu[popover] {
+        position: fixed;
+        inset: auto;
+        right: clamp(8px, calc(100vw - var(--vp-layers-edge, 0px)), max(8px, calc(100vw - 238px)));
+        width: min(230px, calc(100vw - 16px));
+        margin: 0;
+        overflow: auto;
+        background: var(--bg0);
+        border: 1px solid var(--control-borde);
+        border-radius: var(--radio-ventana);
+        box-shadow: var(--sombra-ventana);
+    }
+    #vp-layers-menu.vp-layers-above { transform: translateY(-100%); }
+    #vp-layers-menu #vp-detection-categories:not([hidden]) {
+        display: grid;
+        gap: 2px;
+        padding: 6px;
+        background: var(--bg0);
+    }
+    #vp-layers-menu #vp-detection-categories label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 27px;
+        padding: 2px 4px;
+        font-weight: 500;
+        white-space: normal;
+    }
+    #vp-layers-menu input { accent-color: var(--accent); }
+
+    #sidebar { border-right: 1px solid var(--border); box-shadow: none; }
+    #sidebar.collapsed, #results-panel:not(.open) { visibility: hidden; }
+    #map-toolbar { background: var(--bg1); padding: 0 10px; overflow-x: auto; scrollbar-width: thin; }
+    #map-toolbar > * { flex-shrink: 0; }
+    .tb-btn { min-height: 29px; }
+    #tb-title { white-space: nowrap; color: var(--text1); }
+    #map-wrap { min-height: 0; }
+    #map { background: var(--bg3); }
+    #map:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .ol-scale-line, .ol-attribution { background: var(--bg0) !important; }
+    .ol-popup, #results-panel, #video-player, #transcript-window, #photo-viewer {
+        border-color: var(--control-borde);
+        border-radius: var(--radio-ventana);
+        background: var(--bg0);
+        box-shadow: var(--sombra-ventana);
+    }
+    #video-player {
+        max-width: calc(100% - 24px);
+        min-width: min(280px, calc(100% - 24px));
+        max-height: calc(100% - 48px);
+        min-height: min(200px, calc(100% - 48px));
+    }
+    #video-player:fullscreen, #video-player.vp-fullscreen { max-width: none; max-height: none; border-radius: 0; }
+    #tw-title { color: var(--text0); overflow-wrap: anywhere; }
+    #vp-title, #vp-readout { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #vp-title { color: var(--text0); flex: 0 1 auto; }
+    #vp-readout { flex: 1 2 auto; }
+    #vp-bar button.win-ctl { flex-shrink: 0; }
+    #vp-bar, #tw-bar, #pv-bar, .popup-hdr { background: var(--bg1); }
+    button.win-ctl {
+        min-width: 26px;
+        min-height: 26px;
+        padding: 0 4px;
+        border: 1px solid transparent;
+        border-radius: var(--radio-control);
+        background: transparent;
+        color: var(--text1);
+        font-size: 12px;
+    }
+    button.win-ctl:hover { border-color: var(--border); background: var(--bg2); color: var(--accent); }
+    #map-legends .map-legend { border-radius: var(--radio-ventana); }
+    #map-legends .map-legend-cab {
+        min-height: 28px;
+        background: var(--bg1);
+        border-radius: var(--radio-ventana) var(--radio-ventana) 0 0;
+    }
+    #map-legends .map-legend.plegada .map-legend-cab { border-radius: var(--radio-ventana); }
+    #map-legends .map-legend-cab:hover { background: var(--bg2); }
+    #map-legends .map-legend-valor { font-weight: 600; }
+    #map-legends .map-legend-details > summary { padding: 4px 0; }
+
+    @media (max-width: 1140px) {
+        #coords-bar { display: none; }
+    }
+    @media (max-width: 900px) {
+        #map-toolbar #tb-spacer { display: none; }
+        #results-panel {
+            display: flex;
+            position: absolute;
+            right: 0;
+            top: var(--toolbar-h);
+            bottom: 0;
+            max-width: min(100%, var(--result-w));
+            z-index: 650;
+        }
+        #transcript-window { max-width: calc(100% - 24px); }
+    }
+    @media (max-width: 720px) {
+        .app-navigation { padding-inline: 4px; }
+        .app-navigation h1 {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        #tb-title, #tb-title + .tb-sep, .tb-btn .tb-text { display: none; }
+        #sidebar {
+            position: absolute;
+            left: 0;
+            top: var(--toolbar-h);
+            bottom: 0;
+            width: min(280px, calc(100% - 42px));
+            min-width: 0;
+            box-shadow: var(--sombra-ventana);
+            z-index: 660;
+        }
+        #sidebar.collapsed { margin-left: 0; }
+        #video-player:not(:fullscreen):not(.vp-fullscreen) { width: min(560px, calc(100% - 24px)); }
+    }
+    @media (max-width: 560px) {
+        nav#navegacion {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            overflow: visible;
+        }
+        nav#navegacion .stab { justify-content: center; text-align: center; white-space: normal; padding: 4px; }
+        nav#navegacion .stab i { display: none; }
+        #vp-bar { flex-wrap: wrap; }
+        #vp-readout { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #sidebar, #results-panel, .map-legend-flecha, .tb-btn, .f-btn { transition: none; }
+    }
+    :is(#video-player,#nube-window,#pnoa-reference-window,#study-unreal-window) {
+        border: 1px solid var(--border) !important;
+        border-radius: 5px !important;
+        box-shadow: 0 5px 18px #21334436 !important;
+    }
+    :is(#vp-bar,#nw-bar,#pnoa-reference-window > header,#study-unreal-window > header) {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 7px !important;
+        box-sizing: border-box;
+        height: 34px;
+        padding: 3px 8px !important;
+        font-size: 13px;
+        color: var(--text0);
+        background: var(--bg2) !important;
+        border-bottom: 1px solid var(--border);
+    }
+    :is(#vp-bar,#nw-bar,#pnoa-reference-window > header,#study-unreal-window > header) :is(strong,#vp-title,#nw-title) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 650;
+    }
+    :is(#vp-bar,#nw-bar,#pnoa-reference-window > header,#study-unreal-window > header) .win-controls { flex-shrink: 0; }
+    :is(#vp-tools,#nw-ctrl,.pnoa-tools,.unreal-statusbar) {
+        flex: 0 0 auto;
+        color: var(--text1);
+        background: var(--bg1) !important;
+        border-bottom: 1px solid var(--border);
+        padding: 4px 8px !important;
+        font-size: 12px;
+    }
+    .pnoa-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pnoa-navigation label { display: inline-flex; gap: 4px; align-items: center; }
+    .station-location { margin: 3px 0; color: var(--text1); font-size: 11px; }
+    .station-parameters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr));
+        margin: 5px 0;
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    .station-parameters > div { background: var(--bg1); padding: 5px 8px; }
+    .station-parameters span { display: block; color: var(--text2); font-size: 11px; }
+    .station-parameters strong { color: var(--text0); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .station-parameters small { color: var(--text1); margin-inline-start: .35em; }
+    </style><link rel="stylesheet" href="publica.css"></head><body><div id="shell"><header class="app-navigation">
     <h1>Plataforma Vial</h1>
     <nav id="navegacion" aria-label="Vistas de Plataforma Vial">
         <button type="button" class="stab" data-tab="layers" aria-controls="tab-layers" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Capas</button>
@@ -1138,47 +1580,193 @@
         <button type="button" class="stab active" data-tab="video" aria-controls="tab-video" aria-pressed="true"><i class="fa-solid fa-road" aria-hidden="true"></i>Estudio de carretera</button>
         <button type="button" class="stab" data-tab="plugins" aria-controls="tab-plugins" aria-pressed="false"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>Complementos</button>
     </nav>
-</header><div id="app"><aside id="sidebar"><div id="tab-video" class="tab-pane active"><div id="video-pane" style="padding:8px">
+</header><div id="app"><aside id="sidebar"><div id="search-box">
+        <div class="search-wrap">
+            <input type="text" id="search-input" placeholder="Buscar carretera, nombre o PK…" aria-label="Buscar carretera, denominación o punto kilométrico" aria-controls="search-results" autocomplete="off">
+            <button id="search-btn" type="button" aria-label="Buscar en ejes IGN e hitos DERA"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        </div>
+        <div id="search-results"></div>
+    </div><div id="tab-video" class="tab-pane active"><div id="video-pane" style="padding:8px">
 <div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-road-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-folder-open gi"></i> Carretera a estudiar
                     <i class="fa-solid fa-chevron-down chevron"></i>
                 </button><div class="lgroup-body collapsed" id="study-road-body"><div class="estudio-sec">
-<div style="display:flex;gap:6px"><select id="media-video-select" class="f-input" aria-label="Vídeo de estudio"></select><button id="recargar" class="f-btn" aria-label="Recargar lista" style="width:auto"><i class="fa-solid fa-rotate"></i></button></div>
-<button id="cargar" class="f-btn"><i class="fa-solid fa-route"></i> Cargar</button><button id="study-show-video" class="f-btn secondary">Mostrar vídeo</button>
-<details><summary>Partes del recorrido</summary><select id="parte" aria-label="Parte del recorrido" class="f-input"></select><input id="continuo" type="range" min="0" step=".04" aria-label="Tiempo de recorrido"><output id="reloj"></output></details></div></div></div>
+<div style="display:flex;gap:6px"><select id="media-video-select" aria-label="Vídeo de estudio" style="flex:1 1 0;width:0;min-width:0;background:var(--bg0);color:var(--text1);
+                                    border:1px solid var(--border);border-radius:5px;padding:6px;font-size:11px;">
+                            </select><button id="recargar" class="f-btn" style="white-space:nowrap;flex:0 0 auto;width:auto;padding:7px 10px;" title="Recargar lista"><i class="fa-solid fa-rotate"></i></button></div>
+<div id="study-readiness" role="status"></div>
+<button id="cargar" class="f-btn" style="margin-top:6px;">
+                            <i class="fa-solid fa-route"></i> Cargar
+                        </button><button id="study-show-video" class="f-btn secondary" aria-expanded="false">Mostrar vídeo</button>
+<button id="study-label-video" type="button" class="f-btn secondary" style="width:auto;padding:6px 8px;text-decoration:underline" onclick="document.getElementById('revisar').click()" disabled>Etiquetar vídeo</button>
+<div class="sec-sep"></div>
+<button id="study-import-media" type="button" class="f-btn secondary" disabled title="La edición pública permite consultar los capítulos publicados. La importación de archivos se realiza en el escritorio."><i class="fa-solid fa-upload" aria-hidden="true"></i> Importar archivo</button>
+<details id="video-status" style="margin-top:10px;padding:8px;background:var(--bg3);border-radius:5px;font-size:11px;color:var(--text1);line-height:1.5"><summary>Partes del recorrido</summary><p id="cobertura-tramo" class="sec-hint" role="status"></p><p id="cobertura" class="sec-hint"></p><select id="parte" aria-label="Parte del recorrido" class="f-input"></select><input id="continuo" type="range" min="0" step=".04" aria-label="Tiempo de recorrido"><output id="reloj"></output></details></div></div></div>
 <div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-vision-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-camera gi"></i> Visión Artificial
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-vision-body"><div class="estudio-sec"><div class="vision-heading">Categorías</div><div id="vision-layers" role="group" aria-labelledby="vision-count-origin">
+                </button><div class="lgroup-body collapsed" id="study-vision-body"><div class="estudio-sec">
+<details id="revision-categorias"><summary class="vision-heading" aria-label="Categorías · abrir datos y revisión" title="Abrir datos y revisión de estas categorías"><strong id="vision-count-origin">Categorías</strong></summary>
+<label>Origen<select id="origen" class="f-input"><option value="auto">Propuestas automáticas</option><option value="optica">Referencia óptica</option></select></label>
+<label>Categoría del hallazgo<select id="categoria-hallazgo" class="f-input"></select></label>
+<select id="hallazgo" aria-label="Observación de la toma" class="f-input"></select><button id="ver-hallazgo" class="f-btn secondary">Ver en vídeo</button><button id="revisar" type="button" class="f-btn secondary" disabled>Etiquetar fotograma</button>
+<script>(()=>{const editor=document.getElementById('revisar'),enlace=document.getElementById('study-label-video');const actualizar=()=>{enlace.disabled=editor.disabled;};new MutationObserver(actualizar).observe(editor,{attributes:true,attributeFilter:['disabled']});actualizar();})();</script>
+<div class="vision-action-row" aria-label="Fotogramas con hallazgos del recorrido"><button type="button" class="f-btn secondary" id="hallazgo-anterior">Fotograma anterior</button><button type="button" class="f-btn secondary" id="hallazgo-siguiente">Fotograma siguiente</button></div>
+<p class="sec-hint" id="revision-muestra" role="status">Revisa en pausa los fotogramas con hallazgos de la jornada, lote o tramo seleccionado.</p>
+<details id="study-compare-points"><summary>Comparar dos instantes</summary>
+<div class="vision-action-row"><button type="button" class="f-btn secondary" id="study-set-a">Fijar A aquí</button><button type="button" class="f-btn secondary" id="study-go-a" disabled>Ver A</button></div>
+<div class="vision-action-row"><button type="button" class="f-btn secondary" id="study-set-b">Fijar B aquí</button><button type="button" class="f-btn secondary" id="study-go-b" disabled>Ver B</button></div>
+<p class="sec-hint" role="status" id="study-compare-status"></p><button type="button" class="f-btn secondary" id="comparar-fotos" disabled>Ver A y B juntos</button>
+<dialog id="fotos-ab" aria-labelledby="fotos-ab-titulo" style="margin:auto;max-width:96vw;padding:16px;border:1px solid var(--border);background:var(--bg1);color:var(--text0)">
+<h2 id="fotos-ab-titulo">Comparar dos instantes</h2><div id="pareja-ab" style="display:flex;flex-wrap:wrap;gap:12px;max-width:1020px"></div>
+<form method="dialog"><button class="f-btn secondary">Cerrar comparación</button></form></dialog>
+</details></details><div id="vision-layers" role="group" aria-labelledby="vision-count-origin">
                             <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-firmes"> Firmes <span id="vision-count-firmes">—</span></label><button type="button" id="vision-export-firmes" class="f-btn secondary study-layer-export" title="Exportar Firmes" aria-label="Exportar Firmes" disabled><i class="fa-solid fa-download"></i></button></div>
                             <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-senales"> Señalización <span id="vision-count-senales">—</span></label><button type="button" id="vision-export-senales" class="f-btn secondary study-layer-export" title="Exportar Señalización" aria-label="Exportar Señalización" disabled><i class="fa-solid fa-download"></i></button></div>
                             <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-marcas_viales"> Marcas Viales <span id="vision-count-marcas_viales">—</span></label><button type="button" id="vision-export-marcas_viales" class="f-btn secondary study-layer-export" title="Exportar Marcas Viales" aria-label="Exportar Marcas Viales" disabled><i class="fa-solid fa-download"></i></button></div>
                             <div class="study-layer-row"><label class="vision-option"><input type="checkbox" role="switch" id="vision-layer-contencion_balizamiento"> Contención y balizamiento <span id="vision-count-contencion_balizamiento">—</span></label><button type="button" id="vision-export-contencion_balizamiento" class="f-btn secondary study-layer-export" title="Exportar Contención y balizamiento" aria-label="Exportar Contención y balizamiento" disabled><i class="fa-solid fa-download"></i></button></div>
-                        </div>
-<details><summary>Datos y revisión</summary><label>Origen<select id="origen" class="f-input"><option value="auto">Propuestas automáticas</option><option value="optica">Referencia óptica</option></select></label>
-<select id="hallazgo" aria-label="Observación de la toma" class="f-input"></select><button id="ver-hallazgo" class="f-btn secondary">Ver en vídeo</button><button id="revisar" class="f-btn secondary">Etiquetar fotograma</button></details></div></div></div>
+                        </div></div></div></div>
 <div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-3d-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-cubes gi"></i> Reconstrucción 3D
                     <i class="fa-solid fa-chevron-down chevron"></i>
                 </button><div class="lgroup-body collapsed" id="study-3d-body"><div class="estudio-sec">
-<button id="pagina-gemelo" class="f-btn">Gemelo digital</button><button id="planta" class="f-btn secondary">Volver al mapa</button></div></div></div>
+<button type="button" id="study-compare-views" class="f-btn" aria-pressed="false">Comparar vistas</button>
+<button type="button" id="study-order-views" class="f-btn secondary" title="Volver a colocar las ventanas abiertas en la cuadrícula" disabled>Ordenar ventanas</button>
+<label id="reparto-vistas" hidden>Espacio para la cartografía <input id="ancho-cartografia" type="range" min="30" max="70" value="50" aria-label="Porcentaje para la cartografía"></label>
+<details><summary>Gemelo digital</summary><button id="pagina-gemelo" class="f-btn">Abrir gemelo digital</button></details>
+<details><summary>PNOA</summary><p class="sec-hint">Ortofoto del corredor y cotas del modelo digital del terreno del IGN/CNIG.</p><button id="planta" class="f-btn secondary">Ver el corredor en planta</button></details></div></div></div>
 <div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-locucion-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-user-tie gi"></i> Locución
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-locucion-body"><div class="estudio-sec"><p class="sec-hint">Los vídeos de esta edición pública se reproducen sin audio.</p><button id="informe-voz" class="f-btn secondary">Informe de audio del recorrido</button></div></div></div>
+                </button><div class="lgroup-body collapsed" id="study-locucion-body"><div class="estudio-sec" id="transcript-box">
+<p class="sec-hint">Consulta el informe de las grabaciones del recorrido. Los vídeos públicos se reproducen sin audio.</p>
+<div class="sec-sep"></div><p class="f-label">Audio y transcripción</p>
+<button id="informe-voz" class="f-btn secondary">Informe de audio del recorrido</button></div></div></div>
 <div class="lgroup"><button type="button" class="lgroup-hdr collapsed" aria-expanded="false" aria-controls="study-report-body" onclick="toggleGroup(this)">
                     <i class="fa-solid fa-file-lines gi"></i> Informe
                     <i class="fa-solid fa-chevron-down chevron"></i>
-                </button><div class="lgroup-body collapsed" id="study-report-body"><div class="estudio-sec"><select id="report-variant" class="f-input"><option value="tecnico">Informe técnico completo</option><option value="resumen">Resumen del recorrido</option><option value="conservacion">Propuestas de conservación</option></select><button class="f-btn" id="informe">Generar informe</button></div></div></div>
+                </button><div class="lgroup-body collapsed" id="study-report-body"><div class="estudio-sec"><select id="report-variant" class="f-input" aria-label="Contenido del informe">
+                            <option value="tecnico">Informe técnico completo</option>
+                            <option value="resumen">Resumen del recorrido</option>
+                            <option value="conservacion">Propuestas de conservación</option>
+                        </select><button id="informe" class="f-btn">
+                            <i class="fa-solid fa-file-lines"></i> Generar informe
+                        </button>
+<details id="redaccion-local"><summary>Instrucciones de redacción</summary>
+<label class="f-label" for="report-instructions">Qué quieres destacar y para quién</label>
+<textarea id="report-instructions" class="f-input" rows="3" maxlength="4000" aria-describedby="redaccion-estado"></textarea>
+<p class="sec-hint" id="redaccion-estado" role="status">Borrador personal por recorrido y variante en este navegador. El informe preparado se consulta tal como se publicó.</p>
+</details>
+<script>
+(()=>{
+    const grupo=document.getElementById('media-video-select'),variante=document.getElementById('report-variant');
+    const panel=document.getElementById('redaccion-local'),nota=document.getElementById('report-instructions'),estado=document.getElementById('redaccion-estado');
+    const aviso=estado.textContent;
+    const clave=()=>grupo.value && 'granada:redaccion:'+grupo.value+':'+variante.value;
+    function cargar(){
+        const id=clave();
+        nota.disabled=!id;
+        try{nota.value=id?localStorage.getItem(id)||'':'';estado.textContent=aviso;}
+        catch{nota.value='';nota.disabled=true;estado.textContent='El navegador impide guardar el borrador local.';}
+    }
+    panel.addEventListener('toggle',()=>{if(panel.open)cargar();});
+    for(const selector of [grupo,variante])selector.addEventListener('change',cargar);
+    nota.addEventListener('input',()=>{
+        const id=clave();if(!id)return;
+        try{if(nota.value)localStorage.setItem(id,nota.value);else localStorage.removeItem(id);estado.textContent=nota.value?'Borrador guardado en este navegador.':'Borrador borrado.';}
+        catch{estado.textContent='No se pudo guardar el borrador local.';}
+    });
+})();
+</script></div></div></div>
+<button id="btn-reset-estudio" type="button" class="f-btn secondary">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reiniciar estudio
+            </button>
 </div></div>
 <div id="tab-layers" class="tab-pane"><div class="estudio-sec"><label><input id="traza" type="checkbox" checked> Trayectoria GPS de la cámara</label><label><input id="seguir" type="checkbox" checked> Seguir vehículo</label></div></div>
 <div id="tab-filter" class="tab-pane"><div class="estudio-sec"><label>Filtrar observaciones por categoría<select id="filtro" class="f-input"></select></label><div id="conteos"></div><button id="buscar-observaciones" class="f-btn secondary">Ver observaciones de la toma</button></div></div>
 <div id="tab-tools" class="tab-pane"><div class="estudio-sec"><button id="encuadrar" class="f-btn">Encuadrar recorrido</button><button id="descargar" class="f-btn secondary">Descargar etiquetas locales</button></div></div>
 <div id="tab-pk" class="tab-pane"><div class="estudio-sec"><label>Pasos por hitos oficiales<select id="hito" class="f-input"></select></label><button id="ver-hito" class="f-btn secondary">Ver paso en vídeo</button></div></div>
 <div id="tab-plugins" class="tab-pane"><div class="estudio-sec"><button id="complemento-gemelo" class="f-btn">Gemelo digital del recorrido</button><button id="complemento-informe" class="f-btn secondary">Informe del recorrido</button></div></div></aside>
-<main id="center"><div id="map-toolbar"><button id="tb-sidebar" class="tb-btn" aria-label="Panel lateral">☰</button><span>GeoCoex GIS</span><button class="tb-btn" id="ajustar">Ver recorrido completo</button></div>
-<div id="map-wrap"><div id="map"></div><div id="pagina-geo" hidden></div><div id="video-player" hidden><div id="vp-bar"><i class="fa-solid fa-video"></i><span id="vp-title"></span><button id="vp-close" aria-label="Cerrar vídeo">×</button></div><div id="imagen"><video controls playsinline preload="metadata" id="vp-video"></video><svg id="cajas" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Observaciones visibles"></svg></div><div id="vp-tools"><label>Tiempo (s) <input id="segundo" type="number" step=".04" min="0"></label><button id="ir">Ir</button><output id="pk-actual"></output></div></div></div>
-<article id="documento" hidden></article></main></div>
-<footer id="statusbar"><span id="estado" role="status">Cargando el estudio de Granada…</span></footer>
-<dialog id="editor"><form method="dialog"><button aria-label="Cerrar">Cerrar</button></form><h2>Etiquetar fotograma</h2><p id="identidad"></p><canvas id="foto-edicion"></canvas><label>Categoría<select id="clase" class="f-input"></select></label><label>Etiqueta<input id="etiqueta" class="f-input" maxlength="160"></label><p>Marca en la imagen las dos esquinas opuestas de la caja.</p><button id="guardar" class="f-btn">Guardar en este navegador</button><p id="estado-editor" role="status"></p><ul id="guardadas"></ul></dialog>
-<script src="cliente-pages.js"></script><script src="vendor/ol/ol.js"></script><script src="gemelo-recorrido-ligero.js"></script><script src="gemelo-pages.js"></script><script src="mapa-pages.js"></script><script src="publica.js"></script></body></html>
+<main id="center"><div id="map-toolbar">
+        <button id="tb-sidebar" class="tb-btn" title="Panel (Alt+P)" aria-label="Panel lateral" aria-expanded="true" aria-controls="sidebar">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="tb-sep"></div>
+        <span id="tb-title"><i class="fa-solid fa-map-location-dot"></i> GeoCoex GIS</span>
+        <div class="tb-sep"></div>
+
+        <!-- Herramientas rápidas -->
+        <button class="tb-btn active" id="tb-identify" title="Identificar (I)" aria-label="Identificar">
+            <i class="fa-solid fa-circle-info"></i><span class="tb-text"> Identificar</span>
+        </button>
+        <button class="tb-btn" id="tb-dist" title="Medir distancia (D)">
+            <i class="fa-solid fa-ruler-horizontal"></i>
+        </button>
+        <button class="tb-btn" id="tb-area" title="Medir área (A)">
+            <i class="fa-solid fa-draw-polygon"></i>
+        </button>
+
+        <div class="tb-sep"></div>
+        <button class="tb-btn" id="tb-street" title="Abrir Street View en este punto" aria-label="Abrir Street View">
+            <i class="fa-solid fa-street-view"></i><span class="tb-text"> Street View</span>
+        </button>
+        <select id="study-basemap" class="tb-btn" aria-label="Mapa base" title="Mapa base"><option value="osm">OpenStreetMap</option><option value="pnoa">Ortofoto PNOA</option><option value="ign">Ejes IGN</option></select>
+
+        <div id="tb-spacer"></div>
+
+        <button id="tb-results" class="tb-btn" title="Panel resultados" aria-expanded="false" aria-controls="results-panel">
+            <i class="fa-solid fa-table-list"></i> Resultados
+            <span id="results-count" style="background:var(--accent2);color:#fff;border-radius:8px;padding:1px 5px;font-size:10px;margin-left:2px;display:none;">0</span>
+        </button>
+        <button class="tb-btn" id="ajustar" title="Ver recorrido completo" aria-label="Ver recorrido completo">
+            <i class="fa-solid fa-location-crosshairs"></i>
+        </button>
+        <button class="tb-btn" id="tb-fullscreen" title="Pantalla completa (F)">
+            <i class="fa-solid fa-expand"></i>
+        </button>
+
+        <div class="tb-sep"></div>
+        <div id="coords-bar">Mueve el ratón sobre el mapa</div>
+    </div>
+<div id="map-wrap"><div id="map" role="region" tabindex="0" aria-label="Mapa interactivo"></div><div id="loading-indicator">
+            <div class="mini-spin"></div>
+            <span id="loading-text">Cargando el mapa del recorrido…</span>
+        </div><div id="results-panel">
+    <div class="rp-hdr">
+        <i class="fa-solid fa-table-list" style="color:var(--accent);"></i>
+        <span>Resultados</span>
+        <button type="button" id="cerrar-resultados" aria-label="Cerrar resultados"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div id="results-list">
+        <div id="rp-empty">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            Pulsa en una entidad del mapa o dibuja una medida.
+        </div>
+    </div>
+    
+</div><details id="leyenda-recorrido"><summary>Leyenda</summary><div><span class="clave traza"></span>GPS de cámara</div><div><span class="clave eje"></span>Eje IGN del recorrido</div><div><span class="clave hito"></span>Hito DERA con paso registrado</div><div><span class="clave coche"></span>Posición del vídeo</div><div id="fuente-fondo"></div></details><div id="aviso-mapa" role="status" hidden></div><div id="pagina-geo" hidden></div><div id="video-player" hidden>
+<div id="vp-bar"><i class="fa-solid fa-video" aria-hidden="true"></i><span id="vp-title"></span>
+<span class="win-controls"><button class="win-ctl" id="vp-aparte" title="Abrir en ventana aparte" aria-label="Abrir en ventana aparte"><i class="fa-solid fa-up-right-from-square"></i></button><button class="win-ctl" id="vp-restaurar" title="Restaurar posición y tamaño" aria-label="Restaurar posición y tamaño"><i class="fa-solid fa-rotate-left"></i></button><span class="vp-separador"></span><button class="win-ctl" id="vp-minimizar" title="Minimizar / restaurar" aria-label="Minimizar / restaurar"><i class="fa-solid fa-window-minimize"></i></button><button class="win-ctl" id="vp-maximizar" title="Maximizar / restaurar" aria-label="Maximizar / restaurar"><i class="fa-solid fa-window-maximize"></i></button><button class="win-ctl" id="vp-close" title="Cerrar" aria-label="Cerrar vídeo"><i class="fa-solid fa-xmark"></i></button></span></div>
+<div id="vp-tools"><div class="vp-tools-row"><form id="vp-seek-form"><label for="segundo">Tiempo (s)</label><input id="segundo" type="number" step="any" min="0"><button id="ir">Ir</button></form>
+<div id="vp-speed-field"><span id="vp-speed-label">Velocidad (km/h)</span><span id="vp-speed-value" aria-labelledby="vp-speed-label">—</span></div>
+<form id="vp-pk-form"><label for="vp-pk-input">PK</label><input id="vp-pk-input" list="vp-hitos" placeholder="—" autocomplete="off" disabled><datalist id="vp-hitos"></datalist><button id="vp-pk-button" disabled>Ir</button><output id="pk-actual" hidden></output></form>
+<button id="vp-measure-frame" type="button" aria-pressed="false" disabled>Medir</button></div></div>
+<div id="imagen"><video controls playsinline preload="auto" id="vp-video"></video><svg id="cajas" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Observaciones visibles"></svg>
+<svg id="vp-regla" preserveAspectRatio="none" aria-label="Medición sobre el fotograma" hidden></svg><output id="vp-mensaje" role="status" hidden></output></div></div></div>
+<article id="documento" hidden></article><div id="status-bar">
+        <div class="sb-item"><i class="fa-solid fa-circle" style="color:var(--success);font-size:7px;"></i> <span id="estado" role="status">Cargando…</span></div>
+        <div class="sb-sep"></div>
+        <div class="sb-item"><i class="fa-solid fa-magnifying-glass"></i> Zoom: <b id="sb-zoom">—</b></div>
+        <div class="sb-sep"></div>
+        <div class="sb-item"><i class="fa-solid fa-ruler"></i> 1:<b id="sb-scale">—</b></div>
+        <div class="sb-sep"></div>
+        <div class="sb-item"><i class="fa-solid fa-layer-group"></i> Capas activas: <b id="sb-layers">0</b></div>
+        <div id="status-right">IGN/CNIG · DERA</div>
+    </div></main></div>
+<dialog id="editor"><form method="dialog"><button aria-label="Cerrar">Cerrar</button></form><h2>Etiquetar fotograma</h2><p id="identidad"></p>
+<div class="edicion-fotograma"><canvas id="foto-edicion"></canvas><div>
+<label>Observación<select id="objeto-edicion" class="f-input"></select></label><label>Categoría<select id="clase" class="f-input"></select></label>
+<label>Etiqueta<input id="etiqueta" class="f-input" maxlength="160"></label><p>Para dibujar o cambiar la caja, marca dos esquinas opuestas en la imagen.</p>
+<button id="guardar" class="f-btn">Guardar en este navegador</button><p id="estado-editor" role="status"></p><ul id="guardadas"></ul></div></div></dialog>
+</div><script src="cliente-pages.js"></script><script src="vendor/ol/ol.js"></script><script src="gemelo-recorrido-ligero.js"></script><script src="gemelo-pages.js"></script><script src="mapa-pages.js"></script><script src="publica.js"></script>
+</body></html>
