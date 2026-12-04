@@ -5755,8 +5755,8 @@ async function loadVisionCapabilities() {
         document.getElementById('vision-dataset').innerHTML = '<option value="">Vídeo abierto · resultados de este recorrido</option>' + (VISION.capabilities.datasets || []).map(dataset => `<option value="${escapeHtml(dataset.id)}">${escapeHtml(nubeNombreVisible(dataset.label || dataset.id))} · otro recorrido</option>`).join('');
         selectVisionDomain();
     } catch (err) {
-        document.getElementById('vision-status').textContent = 'No se pudo consultar el catálogo: ' + err.message;
-        if (error) error.textContent = 'No se pudo consultar el catálogo de Visión Artificial.';
+        document.getElementById('vision-status').textContent = 'Catálogo pendiente de carga · ' + err.message;
+        if (error) { const retry=document.createElement('button'); retry.type='button'; retry.className='f-btn'; retry.textContent='Volver a cargar el catálogo'; retry.onclick=loadVisionCapabilities; error.replaceChildren(retry); }
     }
 }
 
@@ -5977,7 +5977,7 @@ function applyVisionFilters() {
 }
 
 refreshVisionCategoryCounts();
-setTimeout(loadVisionCapabilities, 1000);
+document.addEventListener('DOMContentLoaded', loadVisionCapabilities, {once:true});
 
 function fitVisionLayers() {
     const extent = ol.extent.createEmpty();

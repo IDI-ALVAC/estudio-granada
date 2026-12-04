@@ -13,7 +13,7 @@
     let cataloguePromise, rowsByName, markerPromise;
     const activeClips = new Map();
     async function read(path) {
-        const result = await fetchResource(new URL(path, root));
+        const result = await fetchResource(new URL(path, root),path==='revision-optica.json'?{cache:'no-cache'}:{});
         if (!result.ok) throw new Error('No se pudo leer '+path+' (HTTP '+result.status+').');
         return result;
     }
@@ -79,12 +79,18 @@
                 sample.observaciones.splice(i,1);
             }
             for (const r of revisada.altas) {
-                const sample=samples.get(r.frame);
+                let sample=samples.get(r.frame);
+                if (!sample && r.sin_inferencia_previa===true && Number.isInteger(r.frame) && r.frame>=0 && r.frame<c.frames) {
+                    sample={frame:r.frame,t:r.frame/c.fps,observaciones:[]};
+                    samples.set(r.frame,sample);
+                    result.muestras.push(sample);
+                }
                 if (!sample || !Object.hasOwn(categories,r.categoria)) throw Error('Referencia sin fotograma analizado.');
                 result.referencias.push(r);
                 sample.observaciones.push({id:r.id,categoria:r.categoria,clase:r.tipo,etiqueta:r.tipo+' · revisión óptica',
                     bbox:r.bbox,confianza:null,optica:true});
             }
+            result.muestras.sort((a,b)=>a.frame-b.frame);
             return result;
         })();
         activeClips.set(name,job);
@@ -330,9 +336,9 @@
         if (!routes.has(api)) return null;
         if ((options.method||'GET').toUpperCase()!=='GET') return response({ok:false,error:'Consulta de solo lectura.'},405);
         try {
-            const {rows,data}=await catalogue(), name=url.searchParams.get('file'), row=rows.get(name);
             if (api==='vision-capabilities') return response({available:true,domains:Object.entries(categories)
                 .map(([label,id])=>({id,label,classes:[],models:[]})),datasets:[],catalog_source:'Granada · resultados guardados',inference_executed:false});
+            const {rows,data}=await catalogue(), name=url.searchParams.get('file'), row=rows.get(name);
             if (name && !row) return response({ok:false,error:'Toma ajena al catálogo de Granada.'},404);
             if (['videos','media-videos','study-videos'].includes(api))
                 return response({ok:true,videos:row?[row]:[...rows.values()]});
@@ -354,5 +360,5 @@
             return response(await observations(d,data));
         } catch (error) { return response({ok:false,error:error.message},422); }
     }
-    window.GranadaAPI={responder,clip,esMascara:maskSource,anillos:rings,alineada:aligned};
+    window.GranadaAPI={responder,clip,catalogue,esMascara:maskSource,anillos:rings,alineada:aligned};
 })();
